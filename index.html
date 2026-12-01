@@ -328,7 +328,7 @@ const ROUND_SECONDS = 30;
 const READY_SECONDS = 3;   // get-ready countdown before each film
 const TOUCH = matchMedia("(pointer: coarse)").matches;   // phones and tablets: no auto-focus, so the keyboard doesn't hide the frame
 const streakMult = n => n>=4?2 : n===3?1.5 : n===2?1.2 : 1;   // films solved in a row with no wrong guess
-const MAX_PTS = 1000;
+const MAX_PTS = 1000, MIN_PTS = 100;   // base points count down from 1,000 to 100 over the 30-second clock
 // Speed bonus: the 30-second clock runs in three 10-second bands. Same for every frame and every player.
 const TIERS = [2, 1.5, 1], TIER_SECONDS = 10;
 const tierAt = left => TIERS[Math.min(TIERS.length-1, Math.floor((ROUND_SECONDS-left)/TIER_SECONDS))];
@@ -464,7 +464,7 @@ function intro(){
     <button class="cta" id="start" type="button">Start today's run</button>
     <div class="rules">
       <div class="rule"><b>Watch</b><p>Each film starts on its hardest frame and gets easier every ${TIER_SECONDS} seconds. Tap a later ticket to jump ahead early.</p></div>
-      <div class="rule"><b>Score</b><p>Name it on frame 1 for ×2 points (${fmt(MAX_PTS*2)}), frame 2 for ×1.5, frame 3 for ×1.</p></div>
+      <div class="rule"><b>Score</b><p>Points tick down from ${fmt(MAX_PTS)} as the clock runs. Frame 1 doubles them (×2), frame 2 is ×1.5, frame 3 is ×1.</p></div>
       <div class="rule"><b>Guess</b><p>Wrong guesses cost a life, but the clock keeps running, so you can guess again.</p></div>
       <div class="rule"><b>Clue &amp; skip</b><p>One clue per run (year, star and the title's letters, half points). One skip per run (costs a life).</p></div>
       <div class="rule"><b>Streak</b><p>Solve films in a row with no wrong guesses: ×1.2, ×1.5, then ×2. A miss resets it.</p></div>
@@ -587,7 +587,8 @@ function tick(){
   if(left<=0){finishRound(false,null,0,true);return}
   S.raf=requestAnimationFrame(tick);
 }
-function points(left){if(S.ghost)return 0;return Math.round(MAX_PTS*tierAt(left)*(S.clueOn?CLUE_MULT:1)*streakMult(S.streak+1))}
+// Faster is better twice over: the base ticks down every moment, and the frame multiplier steps down every 10 seconds.
+function points(left){if(S.ghost)return 0;const base=MIN_PTS+(MAX_PTS-MIN_PTS)*Math.max(0,Math.min(1,left/ROUND_SECONDS));return Math.round(base*tierAt(left)*(S.clueOn?CLUE_MULT:1)*streakMult(S.streak+1))}
 // The ×2 / ×1.5 / ×1 badge under the timer; a soft blip each time it drops.
 function setTier(x){const el=$("#tier");if(!el||S.tierX===x)return;const drop=S.tierX!=null&&S.tierX>x;S.tierX=x;el.textContent="×"+x;el.className="xb x"+String(x).replace(".","")+(drop?" drop":"");const ft=$("#ftier");if(ft){ft.textContent="×"+x;ft.className="xb x"+String(x).replace(".","")}if(drop)SFX.tier()}
 
@@ -727,7 +728,7 @@ function sparkle(){
 function color(e){if(!e.ok)return"var(--bad)";const t=e.tries||1;return t===1?"var(--good)":t===2?"var(--mid)":"var(--late)"}
 function emoji(e){if(!e.ok)return"🟥";const t=e.tries||1;return t===1?"🟩":t===2?"🟨":"🟧"}
 // Placeholder percentile: assumes scores roughly normal (mean 6,000, sd 4,500). Replace with real daily scores once there's a backend.
-function topPct(score){const z=(score-9000)/6000;const cdf=.5*(1+erf(z/Math.SQRT2));return Math.max(1,Math.min(99,Math.round((1-cdf)*100)))}
+function topPct(score){const z=(score-7000)/5000;const cdf=.5*(1+erf(z/Math.SQRT2));return Math.max(1,Math.min(99,Math.round((1-cdf)*100)))}
 function erf(x){const t=1/(1+.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
 
 function saveResult(){
