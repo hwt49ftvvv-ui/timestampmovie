@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="description" content="Today's Timestamp: a daily movie game. Three frames, hardest first. Name the film before the clock runs out.">
+<meta property="og:title" content="Timestamp · the daily movie game">
+<meta property="og:description" content="Three frames, hardest first. Name the film before the clock runs out.">
+<meta property="og:url" content="https://timestampmovie.com">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#140f2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23140f2e'/%3E%3Crect x='2' y='4' width='12' height='9' fill='%23ffd04a'/%3E%3Crect x='3' y='5' width='10' height='7' fill='%23c42c48'/%3E%3Crect x='2' y='2' width='12' height='2' fill='%23fff4dc'/%3E%3Crect x='3' y='2' width='2' height='2' fill='%23140f2e'/%3E%3Crect x='7' y='2' width='2' height='2' fill='%23140f2e'/%3E%3Crect x='11' y='2' width='2' height='2' fill='%23140f2e'/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Timestamp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a pixel-art picture palace at night. Marquee up top, the screen with velvet curtains in the middle,
+   ticket-stub timecodes above it, guess box below. Deliberately one look (night sky), so a single dark theme. */
+:root{
+  color-scheme: dark;
+  --ink:#140f2e;        /* outlines, the darkest pixel */
+  --sky1:#151038; --sky2:#1d1650; --sky3:#2a1d63; --sky4:#3d2474;   /* night sky bands */
+  --panel:#251d58;      /* lobby carpet purple */
+  --panel2:#30276f;
+  --fg:#fff4dc;         /* popcorn cream */
+  --muted:#b6aadb;      /* lavender */
+  --gold:#ffd04a;       /* marquee bulbs, brass */
+  --gold-d:#d08a2a;
+  --velvet:#c42c48;     /* curtains and seats */
+  --velvet-d:#7a1634;
+  --velvet-l:#ef5d71;
+  --teal:#4fe0c8;
+  --pink:#ff7ab6;
+  --ticket:#ffeec4;
+  --amber:var(--gold);  /* kept for the timer code */
+  --good:#7ee787; --mid:#ffd04a; --late:#ff9f45; --bad:#ff5d6c;
+  --display:"Press Start 2P", ui-monospace, "Courier New", monospace;
+  --body:"Pixelify Sans", ui-rounded, system-ui, sans-serif;
+  --mono:var(--display);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--sky1)}
+html,body{overflow-x:clip}
+body{margin:0}
+body{font-family:var(--body);font-size:17px;line-height:1.45;color:var(--fg);min-height:100%;
+  background:linear-gradient(180deg,var(--sky1) 0 28%,var(--sky2) 28% 52%,var(--sky3) 52% 74%,var(--sky4) 74% 100%) fixed;}
+#sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+/* chunky pixel corners */
+.px{clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
+
+/* ---------- marquee ---------- */
+.marquee{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:18px 22px;background:linear-gradient(180deg,var(--velvet) 0 50%,var(--velvet-d) 50%);
+  border:4px solid var(--ink);box-shadow:0 0 0 4px var(--gold-d),0 0 0 8px var(--ink),0 0 48px rgba(255,208,74,.3)}
+.marquee::before{content:"";position:absolute;inset:4px;border:6px dotted var(--gold);pointer-events:none;animation:bulbs 1.4s steps(1) infinite}
+@keyframes bulbs{50%{border-color:var(--fg)}}
+.marquee>*{position:relative;z-index:1}
+.brand{display:flex;flex-direction:column;gap:6px}
+.eprow{display:flex;align-items:center;gap:10px}
+.mute{display:flex;align-items:center;gap:6px;background:var(--ink);border:2px solid var(--gold-d);color:var(--gold);font-family:var(--display);font-size:7px;padding:4px 6px;line-height:1}
+.mute i{width:12px;height:10px;image-rendering:pixelated;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges' fill='%23ffd04a'%3E%3Cpath d='M0 3h3v4H0zM3 2h2v6H3zM5 1h1v8H5zM7 3h1v4H7zM9 1h1v8H9z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mute.off{color:var(--muted);border-color:var(--panel2)}
+.mute.off i{opacity:.35}
+.now{font-family:var(--display);font-size:8px;letter-spacing:.2em;color:var(--teal)}
+.logo{font-family:var(--display);font-size:clamp(18px,5vw,28px);line-height:1;color:var(--fg);text-shadow:3px 3px 0 var(--ink)}
+.logo span{color:var(--gold)}
+.ep{font-family:var(--display);font-size:9px;color:var(--fg);opacity:.85;letter-spacing:.1em}
+.hud{display:flex;gap:14px;align-items:center;font-family:var(--display);font-size:12px}
+.hud .score{background:var(--ink);color:var(--gold);padding:8px 10px;font-variant-numeric:tabular-nums;min-width:7ch;text-align:right}
+.lives{display:flex;gap:5px}
+.life{width:20px;height:24px;image-rendering:pixelated;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff4dc' d='M1 2h2v2H1zM3 1h2v3H3zM5 0h2v4H5zM7 2h2v2H7z'/%3E%3Cpath fill='%23ffd04a' d='M2 3h1v1H2zM6 1h1v1H6zM4 2h1v1H4z'/%3E%3Cpath fill='%23140f2e' d='M0 4h10v1H0z'/%3E%3Cpath fill='%23c42c48' d='M1 5h2v5H1zM5 5h2v5H5z'/%3E%3Cpath fill='%23fff4dc' d='M3 5h2v5H3zM7 5h2v5H7z'/%3E%3Cpath fill='%23c42c48' d='M2 10h2v2H2zM6 10h1v2H6z'/%3E%3Cpath fill='%23fff4dc' d='M4 10h2v2H4zM7 10h1v2H7z'/%3E%3C/svg%3E") center/contain no-repeat;transition:opacity .3s,filter .3s}
+.life.lost{opacity:.3;filter:grayscale(1) brightness(.6)}
+.streak{font-family:var(--display);font-size:9px;color:var(--ink);background:var(--gold);padding:7px 8px;white-space:nowrap;animation:pulse 1s steps(2) infinite}
+.streak b{font-weight:400;color:var(--velvet-d)}
+@keyframes pulse{50%{background:var(--fg)}}
+
+/* ---------- intro ---------- */
+.intro{display:flex;flex-direction:column;gap:24px;padding-block:6px}
+.kick{font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--teal)}
+.intro h1{font-family:var(--display);font-weight:400;font-size:clamp(22px,6.2vw,44px);line-height:1.35;margin:0;color:var(--fg);text-shadow:4px 4px 0 var(--ink);text-wrap:balance}
+.intro h1 em{font-style:normal;color:var(--gold);text-shadow:4px 4px 0 var(--velvet-d)}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rule{background:var(--panel);border:3px solid var(--ink);box-shadow:inset 0 3px 0 var(--panel2);padding:14px;display:flex;flex-direction:column;gap:8px}
+.rule b{font-family:var(--display);font-size:10px;font-weight:400;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.rule b::before{content:"";display:inline-block;width:8px;height:8px;background:var(--pink);margin-right:8px;vertical-align:1px;box-shadow:2px 2px 0 var(--ink)}
+.rule:nth-child(3n+2) b::before{background:var(--teal)}
+.rule:nth-child(3n) b::before{background:var(--gold)}
+.rule p{margin:0;font-size:16px;color:var(--fg)}
+.cta{background:var(--gold);color:var(--ink);border:3px solid var(--ink);padding:14px 20px;font-family:var(--display);font-size:14px;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;align-self:flex-start;box-shadow:inset -3px -4px 0 var(--gold-d),inset 3px 3px 0 #fff2b0,4px 4px 0 var(--ink);transition:transform .08s steps(2)}
+.cta:hover{background:#ffe07a}
+.cta:active{transform:translate(3px,3px);box-shadow:inset -3px -4px 0 var(--gold-d),1px 1px 0 var(--ink)}
+.ghost{background:var(--panel);border:3px solid var(--ink);padding:10px 14px;font-family:var(--display);font-size:10px;color:var(--fg);box-shadow:3px 3px 0 var(--ink)}
+.ghost:hover{background:var(--panel2)}
+
+/* ---------- round ---------- */
+.roundhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--display);font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.roundhead strong{color:var(--gold);font-weight:400}
+
+/* ticket-stub timecodes */
+.reel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tc{position:relative;background:var(--ticket);color:var(--ink);border:0;padding:26px 6px 38px;font-family:var(--display);font-size:clamp(10px,2.65vw,18px);font-variant-numeric:tabular-nums;letter-spacing:0;
+  box-shadow:inset 0 0 0 3px var(--ink),inset 0 -6px 0 3px #f2d79a;
+  -webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  transition:transform .12s steps(3),background .2s,opacity .3s,filter .3s}
+.tc::before{content:"ADMIT ONE";position:absolute;left:0;right:0;top:9px;font-size:7px;letter-spacing:.14em;color:var(--velvet)}
+.tc:hover:not(:disabled){transform:translateY(-4px) rotate(-1deg);background:#fff7de}
+.tc:disabled{cursor:default}
+.tc.chosen{background:var(--gold);transform:translateY(-4px)}
+.tc.chosen::before{color:var(--velvet-d)}
+.tc.dim,.tc.spent{opacity:.4;filter:grayscale(.8)}
+.tc.spent{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--velvet)}
+.tc small{position:absolute;left:0;right:0;bottom:9px;display:block;line-height:1}
+.tc .mult{display:inline-block;font-family:var(--display);font-size:clamp(8px,2.1vw,11px);padding:5px 7px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);letter-spacing:.02em}
+.tc .m2{background:var(--velvet);color:var(--fg)}
+.tc .m15{background:var(--teal);color:var(--ink)}
+.tc .m1{background:#eadbb4;color:#5b4a3a}
+.tc .x{font-weight:700;color:var(--ink)}
+.tc .x2{color:var(--velvet)}
+.tc.auto::before{content:"AUTO-PICKED";color:var(--velvet-d)}
+.tc.alt{background:#e7dcff;opacity:.85}
+.tc:disabled:not(.chosen):not(.spent){opacity:.75}
+.tc.chosen::before{content:"NOW SHOWING"}
+.tc.ahead{cursor:pointer;opacity:1}
+/* The next (easier) frame's ticket pulses so it's clear you can jump to it. */
+.tc.nextup{animation:nudge 1s steps(2) infinite}
+@keyframes nudge{50%{background:var(--gold);transform:translateY(-3px)}}
+.tc.ahead::before{content:"TAP TO JUMP";color:var(--teal-d,#1f8f7c)}
+.frame.swap .img{animation:swapin .45s steps(5)}
+@keyframes swapin{0%{filter:brightness(2.2)}100%{filter:none}}
+.tc.alt:hover{opacity:1}
+.tc.alt::before{content:attr(data-sw);color:var(--velvet)}
+
+/* the screen */
+.stage{position:relative;padding:8px}
+.stage::before{content:"";position:absolute;left:0;right:0;top:-40px;bottom:-20px;pointer-events:none;
+  background:radial-gradient(ellipse 50% 60% at 50% 40%,rgba(255,236,170,.18),transparent 70%)}
+.frame{position:relative;aspect-ratio:16/9;max-width:100%;overflow:hidden;background:#06040f;border:4px solid var(--ink);
+  box-shadow:0 0 0 5px var(--gold-d),0 0 0 9px var(--ink),0 0 50px rgba(255,236,170,.28)}
+.frame::before{content:"";position:absolute;left:0;right:0;top:0;height:6%;z-index:4;pointer-events:none;
+  background:radial-gradient(circle at 50% 0,var(--velvet) 62%,transparent 64%) 0 100%/24px 14px repeat-x,linear-gradient(var(--velvet-d),var(--velvet));
+  border-bottom:0;filter:drop-shadow(0 3px 0 var(--ink))}
+.frame .img{position:absolute;inset:0;background-color:#000}
+.frame.real .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%;will-change:transform}
+.frame.real .img img.settle{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.frame .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.frame .burn{position:absolute;right:10px;bottom:10px;z-index:2;font-family:var(--display);font-size:9px;color:var(--gold);background:var(--ink);padding:5px 6px}
+/* curtains: two velvet panels that part, in steps, when a frame is revealed */
+.frame .shut{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:10px;color:var(--fg);letter-spacing:.08em;text-transform:uppercase;text-align:center;text-shadow:2px 2px 0 var(--ink);isolation:isolate}
+.frame .shut::before,.frame .shut::after{content:"";position:absolute;top:0;bottom:0;width:51%;z-index:-1;
+  background:linear-gradient(180deg,transparent 80%,rgba(20,15,46,.45)),
+    repeating-linear-gradient(90deg,var(--velvet-d) 0 6px,var(--velvet) 6px 14px,var(--velvet-l) 14px 17px,var(--velvet) 17px 25px,var(--velvet-d) 25px 30px);
+  transition:transform 1s steps(10)}
+.frame .shut::before{left:0;box-shadow:inset -4px 0 0 var(--ink)}
+.frame .shut::after{right:0;box-shadow:inset 4px 0 0 var(--ink)}
+.frame.open .shut::before{transform:translateX(-100%)}
+.frame.open .shut::after{transform:translateX(100%)}
+.frame.open .shut>*{opacity:0;transition:opacity .2s}
+.frame.open .shut{color:transparent;text-shadow:none}
+.shut .cd{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px;max-width:90%}
+.shut .cd b{font-family:var(--display);font-weight:400;font-size:clamp(40px,12vw,80px);line-height:1;color:var(--gold);text-shadow:5px 5px 0 var(--ink)}
+.shut .cd span{font-size:9px;line-height:1.6;background:var(--ink);padding:6px 8px;text-shadow:none}
+/* sparkles on a correct answer */
+.spark{position:absolute;left:50%;top:50%;width:12px;height:12px;z-index:6;pointer-events:none;
+  clip-path:polygon(33% 0,66% 0,66% 33%,100% 33%,100% 66%,66% 66%,66% 100%,33% 100%,33% 66%,0 66%,0 33%,33% 33%);
+  animation:spark 1s steps(10) forwards}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(1.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
+
+.timer{position:relative;height:16px;background:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 3px var(--panel2)}
+.timer::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 12px,var(--ink) 12px 15px);pointer-events:none}
+.timer i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:background .3s}
+.timerrow{display:flex;justify-content:space-between;font-family:var(--display);font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.timerrow{align-items:center;gap:8px}
+.timerrow b{color:var(--gold);font-weight:400}
+.timer .mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--fg);z-index:1;opacity:.7}
+.xb{display:inline-block;padding:5px 7px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-family:var(--display);font-size:11px}
+.xb.x2{background:var(--velvet);color:var(--fg)}
+.xb.x15{background:var(--teal);color:var(--ink)}
+.xb.x1{background:#eadbb4;color:#5b4a3a}
+.xb.x0{background:var(--panel2);color:var(--muted)}
+.xb.drop{animation:flash .5s steps(4)}
+.powers{display:flex;gap:10px;flex-wrap:wrap}
+.powers .ghost:disabled{opacity:.4;cursor:default}
+.powers .ghost small{color:var(--muted);font-size:8px;margin-left:6px}
+.clue{background:var(--ink);border:3px dashed var(--gold);padding:10px 14px;font-size:17px;color:var(--fg)}
+.clue b{font-family:var(--display);font-size:9px;font-weight:400;color:var(--gold);margin-right:8px}
+.clue .pat{display:block;margin-top:8px;font-family:var(--display);font-size:clamp(12px,3.6vw,18px);letter-spacing:.18em;color:var(--gold);word-break:break-word}
+.clue .pn{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.fun{font-family:var(--display);font-size:9px;color:var(--ink);background:var(--teal);padding:7px 8px;white-space:nowrap}
+
+.guess{position:relative;display:flex;gap:10px}
+.guess input{flex:1;min-width:0;background:var(--ink);border:3px solid var(--panel2);padding:13px 14px;font:inherit;font-size:18px;color:var(--fg);box-shadow:inset 3px 3px 0 #0a0820}
+.guess input::placeholder{color:#7f74a8}
+.guess input:focus{border-color:var(--gold);outline:0}
+.guess input:disabled{opacity:.55}
+.guess .go{background:var(--teal);color:var(--ink);border:3px solid var(--ink);padding:0 16px;font-family:var(--display);font-size:12px;text-transform:uppercase;box-shadow:inset -3px -4px 0 #2aa893,4px 4px 0 var(--ink)}
+.guess .go:active:not(:disabled){transform:translate(3px,3px);box-shadow:inset -3px -4px 0 #2aa893,1px 1px 0 var(--ink)}
+.guess .go:disabled{opacity:.4;cursor:default}
+.guess .skip{background:var(--panel);border:3px solid var(--ink);padding:0 12px;font-family:var(--display);font-size:9px;color:var(--muted);box-shadow:4px 4px 0 var(--ink)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);list-style:none;margin:0;padding:4px 0;z-index:7;max-height:270px;overflow:auto}
+/* Phones: during a film the page sits with the tickets at the top and the rows close together, so the guess box is
+   already above where the keyboard opens and the phone has no reason to scroll when you tap it. */
+@media (pointer:coarse){body.inround .wrap{padding-bottom:60vh}body.inround #app>section{gap:10px!important}}
+/* Phones, film finished: the clock rows aren't needed any more, so drop them and keep score + "Next film" on one screen. */
+@media (pointer:coarse){#app>section.over .timer,#app>section.over .timerrow{display:none}}
+/* Phones: suggestions open upwards (the keyboard covers anything below), best match nearest the box. */
+@media (pointer:coarse){.sugg{top:auto;bottom:calc(100% + 6px);display:flex;flex-direction:column-reverse;max-height:134px}.sugg[hidden]{display:none}}
+.sugg li{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-size:17px}
+.sugg li.on,.sugg li:hover{background:var(--gold);color:var(--ink)}
+
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:3px solid var(--ink);box-shadow:inset 8px 0 0 var(--muted),4px 4px 0 var(--ink);padding:12px 14px 12px 22px;background:var(--panel)}
+.verdict.ok{box-shadow:inset 8px 0 0 var(--good),4px 4px 0 var(--ink)}
+.verdict.no{box-shadow:inset 8px 0 0 var(--bad),4px 4px 0 var(--ink)}
+.verdict .t{font-weight:700;font-size:19px}
+.verdict .s{font-size:15px;color:var(--muted)}
+.verdict .pts{font-family:var(--display);font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+.vbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vbtns .cta{font-size:11px;padding:11px 14px}
+.flash{animation:flash .5s steps(4)}
+@keyframes flash{0%{background:#5a1d3c}100%{background:var(--panel)}}
+.shake{animation:shake .35s steps(4)}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+/* ---------- the end ---------- */
+.end{display:flex;flex-direction:column;gap:20px}
+.end .kicker{font-family:var(--display);font-size:10px;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;line-height:1.6}
+.big{font-family:var(--display);font-size:clamp(34px,10vw,64px);line-height:1;color:var(--gold);text-shadow:5px 5px 0 var(--velvet-d),9px 9px 0 var(--ink);font-variant-numeric:tabular-nums}
+.big small{font-size:.3em;color:var(--fg);text-shadow:2px 2px 0 var(--ink);margin-left:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px}
+.stat b{display:block;font-family:var(--display);font-size:18px;font-weight:400;line-height:1.3;color:var(--fg);font-variant-numeric:tabular-nums}
+.stat span{font-family:var(--display);font-size:7px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.chip{width:26px;height:26px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.log{display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.log div{display:grid;grid-template-columns:14px 1fr auto auto;gap:12px;align-items:center;padding:9px 12px;border-top:3px solid var(--ink);font-size:16px}
+.log div:first-child{border-top:0}
+.log .dot{width:12px;height:12px;border:2px solid var(--ink)}
+.log .m{font-family:var(--body);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.share a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.share{white-space:pre;font-family:var(--body);font-size:16px;background:var(--ink);border:3px solid var(--panel2);padding:12px 14px;overflow-x:auto;user-select:all}
+.next{font-size:15px;color:var(--muted)}
+.next b{font-family:var(--display);font-size:11px;font-weight:400;color:var(--gold);font-variant-numeric:tabular-nums}
+footer{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;border-top:3px dashed var(--panel2);padding-top:12px}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:0}
+@media (max-width:640px){.rules{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){
+  .streak b{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .marquee{padding:16px}
+  .hud{gap:10px;width:100%;justify-content:space-between}
+  .rules{grid-template-columns:1fr}
+  .log div{grid-template-columns:14px 1fr auto}
+  .log .m.t{display:none}
+  .tc{padding:24px 4px 36px}
+  .timerrow{font-size:8px}
+}
+/* Phones while typing: the keyboard takes half the screen, so strip everything except the frame, clock and
+   guess box and size the frame to fit what's left. The page then has no reason to scroll down to the keyboard. */
+body.typing .marquee,body.typing .roundhead,body.typing footer,body.typing .powers,body.typing #verdict{display:none}
+/* Clue and skip ride in the guess row while typing; the clue text stays, just smaller. */
+.guess .pw{display:none}
+body.typing .guess{gap:6px}
+body.typing .guess .pw{display:block;flex:0 0 auto;width:44px;background:var(--panel);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:18px;padding:0}
+body.typing .guess .pw:disabled{opacity:.35}
+body.typing .guess .go{padding:0 10px;font-size:10px}
+body.typing .clue{padding:5px 8px;font-size:13px;order:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.typing .guess{order:2}
+body.typing .powers,body.typing #verdict{order:3}
+body.typing .clue .pat{display:inline;margin:0 0 0 8px;font-size:11px;letter-spacing:.12em}
+body.typing .clue .pn{display:none}
+/* Wrong guess while typing: a quick note on the frame, since the message below is under the keyboard. */
+.ftoast{display:none}
+body.typing .ftoast.show{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:86%;text-align:center;background:var(--bad);color:var(--fg);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 10px;font-family:var(--display);font-size:10px;line-height:1.5;pointer-events:none}
+/* Film finished: drop the guess box, clue and skip so "Next film" sits right under the frame. */
+#app>section.over .guess,#app>section.over .powers,#app>section.over .clue{display:none}
+body.typing .wrap{padding-top:6px;padding-bottom:30vh;gap:8px}
+body.typing #app>section{gap:8px!important}
+body.typing .stage{padding:3px}
+body.typing .timer,body.typing .timerrow{display:none}
+/* Tickets stay while typing (so you can still jump frames), squeezed into one slim row. */
+body.typing .reel{gap:8px}
+body.typing .tc{padding:9px 2px;font-size:clamp(9px,2.7vw,13px)}
+body.typing .tc::before,body.typing .tc small{display:none}
+body.typing .tc.chosen,body.typing .tc:hover:not(:disabled){transform:none}
+/* While typing, the clock rides on the frame instead of taking its own rows. */
+.fhud,.fbar{display:none}
+body.typing .fhud{display:flex;position:absolute;left:8px;top:22px;z-index:4;gap:6px;align-items:center;font-family:var(--display);font-size:10px;color:var(--fg);background:rgba(20,15,46,.85);padding:5px 7px;pointer-events:none}
+body.typing .fhud b{color:var(--gold);font-weight:400}
+body.typing .fhud .xb{font-size:9px;padding:3px 5px;box-shadow:none}
+body.typing .fbar{display:block;position:absolute;left:0;right:0;bottom:0;height:5px;z-index:4;background:var(--gold);transform-origin:left;pointer-events:none}
+
+body.typing .sugg li{padding:8px 12px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="marquee">
+    <div class="brand"><div class="now">NOW SHOWING</div><div class="logo">TIME<span>STAMP</span></div><div class="eprow"><div class="ep" id="ep">#—</div><button class="mute" id="mute" type="button" aria-pressed="false"><i></i><span>SOUND ON</span></button></div></div>
+    <div class="hud" id="hud" hidden>
+      <div class="streak" id="streak" hidden></div>
+      <div class="score" id="score">0</div>
+      <div class="lives" id="lives"></div>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer><span id="foot">12 films · every frame taken at the exact timecode shown</span><button id="reset" type="button">Reset today</button></footer>
+</div>
+
+<script>
+// ---------- config ----------
+const LAUNCH = Date.UTC(2026, 6, 6);      // Timestamp #1 = 6 Jul 2026
+// Every player's day turns over at midnight UK time, wherever they are.
+function ukParts(d=new Date()){const o={};for(const p of new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(d))o[p.type]=+p.value;return o}
+function ukDay(d){const p=ukParts(d);return Math.round((Date.UTC(p.year,p.month-1,p.day)-LAUNCH)/864e5)+1}
+const DAY = ukDay();
+const LIVES = 3;
+const ROUND_SECONDS = 30;
+const READY_SECONDS = 3;   // get-ready countdown before each film
+const TOUCH = matchMedia("(pointer: coarse)").matches;   // phones and tablets: no auto-focus, so the keyboard doesn't hide the frame
+const streakMult = n => n>=4?2 : n===3?1.5 : n===2?1.2 : 1;   // films solved in a row with no wrong guess
+const MAX_PTS = 1000;
+// Speed bonus: the 30-second clock runs in three 10-second bands. Same for every frame and every player.
+const TIERS = [2, 1.5, 1], TIER_SECONDS = 10;
+const tierAt = left => TIERS[Math.min(TIERS.length-1, Math.floor((ROUND_SECONDS-left)/TIER_SECONDS))];
+const CLUE_MULT = 0.5;            // using the clue halves that film's points
+const CLUES = 1, SKIPS = 1;       // per run
+// Clue shown for each film: year and lead (voice cast for animation).
+const STARS = {"Jaws":"Roy Scheider","Back to the Future":"Michael J. Fox","The Matrix":"Keanu Reeves","Titanic":"Leonardo DiCaprio","Star Wars":"Mark Hamill","Toy Story":"~Tom Hanks","The Lion King":"~Matthew Broderick","Forrest Gump":"Tom Hanks","Home Alone":"Macaulay Culkin","Pulp Fiction":"John Travolta","Raiders of the Lost Ark":"Harrison Ford","The Shining":"Jack Nicholson","The Godfather":"Marlon Brando","Gladiator":"Russell Crowe","Finding Nemo":"~Albert Brooks","Ghostbusters":"Bill Murray","Shrek":"~Mike Myers","The Shawshank Redemption":"Tim Robbins","Top Gun":"Tom Cruise","Men in Black":"Will Smith","Interstellar":"Matthew McConaughey","Mean Girls":"Lindsay Lohan","Frozen":"~Kristen Bell","Rocky":"Sylvester Stallone","Up":"~Ed Asner","Aladdin":"~Robin Williams","Fight Club":"Brad Pitt","Grease":"John Travolta","The Truman Show":"Jim Carrey","Mrs. Doubtfire":"Robin Williams","Iron Man":"Robert Downey Jr.","Avatar":"Sam Worthington","Spider-Man":"Tobey Maguire","The Sixth Sense":"Bruce Willis","Kill Bill: Vol. 1":"Uma Thurman","The Devil Wears Prada":"Meryl Streep","The Incredibles":"~Craig T. Nelson","Monsters, Inc.":"~John Goodman","Alien":"Sigourney Weaver","Goodfellas":"Ray Liotta","Pretty Woman":"Julia Roberts","The Avengers":"Robert Downey Jr.","Saving Private Ryan":"Tom Hanks","Ratatouille":"~Patton Oswalt","The Breakfast Club":"Molly Ringwald","Joker":"Joaquin Phoenix","Barbie":"Margot Robbie","Clueless":"Alicia Silverstone"};
+const titlePattern = t => t.replace(/[A-Za-z]+/g,w=>w[0]+"_".repeat(w.length-1));   // "The Lion King" -> "T__ L___ K___"
+const clueText = f => { const st=STARS[f.title]||""; const n=f.title.split(/\s+/).length;
+  return `${f.year}${st?(st[0]==="~"?" · animated, voiced by "+st.slice(1):" · starring "+st):""}<span class="pat">${titlePattern(f.title)}</span><span class="pn">${n} word${n>1?"s":""}</span>`; };
+
+// ---------- film library ----------
+// Frames pulled from the exact timecode in each film (1080p source).
+// x = how hard the frame is (2 hard, 1.5 medium, 1 easy). Not used for scoring any more.
+const FILMS = [
+  {title:"Jaws",year:1975,batch:1,scenes:[{t:"00:34:02",x:1,img:"frames/jaws_00-34-02.jpg"},{t:"00:41:18",x:2,img:"frames/jaws_00-41-18.jpg"},{t:"01:39:28",x:1.5,img:"frames/jaws_01-39-28.jpg"}]},
+  {title:"Back to the Future",year:1985,batch:1,scenes:[{t:"00:45:29",x:2,img:"frames/bttf_00-45-29.jpg"},{t:"01:26:20",x:1.5,img:"frames/bttf_01-26-20.jpg"},{t:"01:39:57",x:1,img:"frames/bttf_01-39-57.jpg"}]},
+  {title:"The Matrix",year:1999,batch:1,scenes:[{t:"00:13:27",x:2,img:"frames/matrix_00-13-27.jpg"},{t:"01:01:26",x:1.5,img:"frames/matrix_01-01-26.jpg"},{t:"01:33:26",x:1,img:"frames/matrix_01-33-26.jpg"}]},
+  {title:"Titanic",year:1997,batch:1,scenes:[{t:"00:19:14",x:2,img:"frames/titanic_00-19-14.jpg"},{t:"01:04:58",x:1.5,img:"frames/titanic_01-04-58.jpg"},{t:"01:27:50",x:1,img:"frames/titanic_01-27-50.jpg"}]},
+  {title:"Star Wars",year:1977,batch:1,scenes:[{t:"00:19:38",x:1,img:"frames/starwars_00-19-38.jpg"},{t:"00:34:16",x:1.5,img:"frames/starwars_00-34-16.jpg"},{t:"01:47:27",x:2,img:"frames/starwars_01-47-27.jpg"}]},
+  {title:"Toy Story",year:1995,batch:1,scenes:[{t:"00:08:00",x:1.5,img:"frames/toystory_00-08-00.jpg"},{t:"00:46:03",x:2,img:"frames/toystory_00-46-03.jpg"},{t:"01:00:20",x:1,img:"frames/toystory_01-00-20.jpg"}]},
+  {title:"The Lion King",year:1994,batch:1,scenes:[{t:"00:19:05",x:1.5,img:"frames/lionking_00-19-05.jpg"},{t:"00:39:50",x:2,img:"frames/lionking_00-39-50.jpg"},{t:"00:45:01",x:1,img:"frames/lionking_00-45-01.jpg"}]},
+  {title:"Forrest Gump",year:1994,batch:1,scenes:[{t:"00:14:01",x:1.5,img:"frames/gump_00-14-01.jpg"},{t:"00:22:21",x:2,img:"frames/gump_00-22-21.jpg"},{t:"00:55:42",x:1,img:"frames/gump_00-55-42.jpg"}]},
+  {title:"Home Alone",year:1990,batch:1,scenes:[{t:"00:46:22",x:2,img:"frames/homealone_00-46-22.jpg"},{t:"01:04:28",x:1.5,img:"frames/homealone_01-04-28.jpg"},{t:"01:16:33",x:1,img:"frames/homealone_01-16-33.jpg"}]},
+  {title:"Pulp Fiction",year:1994,batch:1,scenes:[{t:"00:42:25",x:1.5,img:"frames/pulp_00-42-25.jpg"},{t:"01:00:31",x:2,img:"frames/pulp_01-00-31.jpg"},{t:"01:54:52",x:1,img:"frames/pulp_01-54-52.jpg"}]},
+  {title:"Raiders of the Lost Ark",year:1981,batch:1,scenes:[{t:"00:18:08",x:2,img:"frames/raiders_00-18-08.jpg"},{t:"00:58:44",x:1.5,img:"frames/raiders_00-58-44.jpg"},{t:"01:32:33",x:1,img:"frames/raiders_01-32-33.jpg"}]},
+  {title:"The Shining",year:1980,batch:1,scenes:[{t:"00:31:03",x:2,img:"frames/shining_00-31-03.jpg"},{t:"01:30:06",x:1.5,img:"frames/shining_01-30-06.jpg"},{t:"01:46:58",x:1,img:"frames/shining_01-46-58.jpg"}]},
+  {title:"The Godfather",year:1972,batch:2,scenes:[{t:"00:17:29",x:2,img:"frames/godfather_00-17-29.jpg"},{t:"02:11:48",x:1,img:"frames/godfather_02-11-48.jpg"},{t:"02:32:35",x:1.5,img:"frames/godfather_02-32-35.jpg"}]},
+  {title:"Gladiator",year:2000,batch:2,scenes:[{t:"00:16:52",x:1,img:"frames/gladiator_00-16-52.jpg"},{t:"00:46:57",x:1.5,img:"frames/gladiator_00-46-57.jpg"},{t:"00:56:59",x:2,img:"frames/gladiator_00-56-59.jpg"}]},
+  {title:"Finding Nemo",year:2003,batch:2,scenes:[{t:"00:45:38",x:1,img:"frames/nemo_00-45-38.jpg"},{t:"00:57:31",x:1.5,img:"frames/nemo_00-57-31.jpg"},{t:"01:15:21",x:2,img:"frames/nemo_01-15-21.jpg"}]},
+  {title:"Ghostbusters",year:1984,batch:2,scenes:[{t:"00:10:22",x:2,img:"frames/ghostbusters_00-10-22.jpg"},{t:"01:24:23",x:1.5,img:"frames/ghostbusters_01-24-23.jpg"},{t:"01:30:33",x:1,img:"frames/ghostbusters_01-30-33.jpg"}]},
+  {title:"Shrek",year:2001,batch:2,scenes:[{t:"00:19:28",x:2,img:"frames/shrek_00-19-28.jpg"},{t:"00:24:45",x:1,img:"frames/shrek_00-24-45.jpg"},{t:"00:35:20",x:1.5,img:"frames/shrek_00-35-20.jpg"}]},
+  {title:"The Shawshank Redemption",year:1994,batch:2,scenes:[{t:"00:14:04",x:2,img:"frames/shawshank_00-14-04.jpg"},{t:"00:22:26",x:1.5,img:"frames/shawshank_00-22-26.jpg"},{t:"01:12:36",x:1,img:"frames/shawshank_01-12-36.jpg"}]},
+  {title:"Top Gun",year:1986,batch:2,scenes:[{t:"00:10:49",x:2,img:"frames/topgun_00-10-49.jpg"},{t:"00:23:41",x:1,img:"frames/topgun_00-23-41.jpg"},{t:"00:42:59",x:1.5,img:"frames/topgun_00-42-59.jpg"}]},
+  {title:"Men in Black",year:1997,batch:2,scenes:[{t:"00:15:25",x:2,img:"frames/mib_00-15-25.jpg"},{t:"00:55:39",x:1.5,img:"frames/mib_00-55-39.jpg"},{t:"01:01:24",x:1,img:"frames/mib_01-01-24.jpg"}]},
+  {title:"Interstellar",year:2014,batch:2,scenes:[{t:"00:36:31",x:2,img:"frames/interstellar_00-36-31.jpg"},{t:"00:46:26",x:1.5,img:"frames/interstellar_00-46-26.jpg"},{t:"01:16:11",x:1,img:"frames/interstellar_01-16-11.jpg"}]},
+  {title:"Mean Girls",year:2004,batch:2,scenes:[{t:"00:09:34",x:2,img:"frames/meangirls_00-09-34.jpg"},{t:"00:26:37",x:1.5,img:"frames/meangirls_00-26-37.jpg"},{t:"00:49:21",x:1,img:"frames/meangirls_00-49-21.jpg"}]},
+  {title:"Frozen",year:2013,batch:2,scenes:[{t:"00:10:05",x:2,img:"frames/frozen_00-10-05.jpg"},{t:"00:16:05",x:1.5,img:"frames/frozen_00-16-05.jpg"},{t:"01:04:03",x:1,img:"frames/frozen_01-04-03.jpg"}]},
+  {title:"Rocky",year:1976,batch:2,scenes:[{t:"00:18:50",x:2,img:"frames/rocky_00-18-50.jpg"},{t:"01:14:59",x:1.5,img:"frames/rocky_01-14-59.jpg"},{t:"01:22:01",x:1,img:"frames/rocky_01-22-01.jpg"}]},
+  {title:"Up",year:2009,batch:3,scenes:[{t:"00:09:33",x:1,img:"frames/up_00-09-33.jpg"},{t:"00:37:55",x:1.5,img:"frames/up_00-37-55.jpg"},{t:"00:43:36",x:2,img:"frames/up_00-43-36.jpg"}]},
+  {title:"Aladdin",year:1992,batch:3,scenes:[{t:"00:08:57",x:1.5,img:"frames/aladdin_00-08-57.jpg"},{t:"00:14:16",x:2,img:"frames/aladdin_00-14-16.jpg"},{t:"00:46:11",x:1,img:"frames/aladdin_00-46-11.jpg"}]},
+  {title:"Fight Club",year:1999,batch:3,scenes:[{t:"00:05:34",x:2,img:"frames/fightclub_00-05-34.jpg"},{t:"00:13:44",x:1.5,img:"frames/fightclub_00-13-44.jpg"},{t:"00:30:03",x:1,img:"frames/fightclub_00-30-03.jpg"}]},
+  {title:"Grease",year:1978,batch:3,scenes:[{t:"00:10:54",x:2,img:"frames/grease_00-10-54.jpg"},{t:"00:43:19",x:1,img:"frames/grease_00-43-19.jpg"},{t:"01:02:45",x:1.5,img:"frames/grease_01-02-45.jpg"}]},
+  {title:"The Truman Show",year:1998,batch:3,scenes:[{t:"00:16:12",x:2,img:"frames/truman_00-16-12.jpg"},{t:"00:46:23",x:1,img:"frames/truman_00-46-23.jpg"},{t:"01:10:33",x:1.5,img:"frames/truman_01-10-33.jpg"}]},
+  {title:"Mrs. Doubtfire",year:1993,batch:3,scenes:[{t:"00:19:41",x:1.5,img:"frames/doubtfire_00-19-41.jpg"},{t:"00:34:22",x:1,img:"frames/doubtfire_00-34-22.jpg"},{t:"01:18:26",x:2,img:"frames/doubtfire_01-18-26.jpg"}]},
+  {title:"Iron Man",year:2008,batch:3,scenes:[{t:"00:49:24",x:1.5,img:"frames/ironman_00-49-24.jpg"},{t:"01:18:59",x:1,img:"frames/ironman_01-18-59.jpg"},{t:"01:33:46",x:2,img:"frames/ironman_01-33-46.jpg"}]},
+  {title:"Avatar",year:2009,batch:3,scenes:[{t:"00:07:08",x:2,img:"frames/avatar_00-07-08.jpg"},{t:"00:59:23",x:1.5,img:"frames/avatar_00-59-23.jpg"},{t:"01:51:38",x:1,img:"frames/avatar_01-51-38.jpg"}]},
+  {title:"Spider-Man",year:2002,batch:3,scenes:[{t:"00:11:58",x:1.5,img:"frames/spiderman_00-11-58.jpg"},{t:"00:35:46",x:2,img:"frames/spiderman_00-35-46.jpg"},{t:"01:21:36",x:1,img:"frames/spiderman_01-21-36.jpg"}]},
+  {title:"The Sixth Sense",year:1999,batch:3,scenes:[{t:"00:19:06",x:2,img:"frames/sixthsense_00-19-06.jpg"},{t:"00:33:17",x:1.5,img:"frames/sixthsense_00-33-17.jpg"},{t:"01:08:50",x:1,img:"frames/sixthsense_01-08-50.jpg"}]},
+  {title:"Kill Bill: Vol. 1",year:2003,batch:3,scenes:[{t:"00:16:54",x:2,img:"frames/killbill_00-16-54.jpg"},{t:"00:23:12",x:1,img:"frames/killbill_00-23-12.jpg"},{t:"01:19:54",x:1.5,img:"frames/killbill_01-19-54.jpg"}]},
+  {title:"The Devil Wears Prada",year:2006,batch:3,scenes:[{t:"00:30:27",x:1,img:"frames/prada_00-30-27.jpg"},{t:"00:43:24",x:2,img:"frames/prada_00-43-24.jpg"},{t:"01:35:22",x:1.5,img:"frames/prada_01-35-22.jpg"}]},
+  {title:"The Incredibles",year:2004,batch:4,scenes:[{t:"00:19:51",x:1.5,img:"frames/incredibles_00-19-51.jpg"},{t:"00:26:19",x:2,img:"frames/incredibles_00-26-19.jpg"},{t:"01:11:34",x:1,img:"frames/incredibles_01-11-34.jpg"}]},
+  {title:"Monsters, Inc.",year:2001,batch:4,scenes:[{t:"00:15:52",x:2,img:"frames/monsters_00-15-52.jpg"},{t:"00:21:02",x:1,img:"frames/monsters_00-21-02.jpg"},{t:"00:46:52",x:1.5,img:"frames/monsters_00-46-52.jpg"}]},
+  {title:"Alien",year:1979,batch:4,scenes:[{t:"00:39:23",x:2,img:"frames/alien_00-39-23.jpg"},{t:"00:45:52",x:1,img:"frames/alien_00-45-52.jpg"},{t:"01:24:47",x:1.5,img:"frames/alien_01-24-47.jpg"}]},
+  {title:"Goodfellas",year:1990,batch:4,scenes:[{t:"00:41:17",x:2,img:"frames/goodfellas_00-41-17.jpg"},{t:"01:05:42",x:1.5,img:"frames/goodfellas_01-05-42.jpg"},{t:"01:54:32",x:1,img:"frames/goodfellas_01-54-32.jpg"}]},
+  {title:"Pretty Woman",year:1990,batch:4,scenes:[{t:"00:07:11",x:1.5,img:"frames/prettywoman_00-07-11.jpg"},{t:"00:13:53",x:2,img:"frames/prettywoman_00-13-53.jpg"},{t:"01:14:10",x:1,img:"frames/prettywoman_01-14-10.jpg"}]},
+  {title:"The Avengers",year:2012,batch:4,scenes:[{t:"00:56:35",x:1.5,img:"frames/avengers_00-56-35.jpg"},{t:"01:44:36",x:2,img:"frames/avengers_01-44-36.jpg"},{t:"01:52:36",x:1,img:"frames/avengers_01-52-36.jpg"}]},
+  {title:"Saving Private Ryan",year:1998,batch:4,scenes:[{t:"00:29:09",x:2,img:"frames/privateryan_00-29-09.jpg"},{t:"00:38:38",x:1.5,img:"frames/privateryan_00-38-38.jpg"},{t:"01:26:05",x:1,img:"frames/privateryan_01-26-05.jpg"}]},
+  {title:"Ratatouille",year:2007,batch:4,scenes:[{t:"00:31:33",x:2,img:"frames/ratatouille_00-31-33.jpg"},{t:"00:56:25",x:1.5,img:"frames/ratatouille_00-56-25.jpg"},{t:"01:39:58",x:1,img:"frames/ratatouille_01-39-58.jpg"}]},
+  {title:"The Breakfast Club",year:1985,batch:4,scenes:[{t:"00:27:32",x:1.5,img:"frames/breakfast_00-27-32.jpg"},{t:"00:38:24",x:1,img:"frames/breakfast_00-38-24.jpg"},{t:"00:43:49",x:2,img:"frames/breakfast_00-43-49.jpg"}]},
+  {title:"Joker",year:2019,batch:4,scenes:[{t:"00:14:08",x:1.5,img:"frames/joker_00-14-08.jpg"},{t:"00:41:25",x:2,img:"frames/joker_00-41-25.jpg"},{t:"01:42:49",x:1,img:"frames/joker_01-42-49.jpg"}]},
+  {title:"Barbie",year:2023,batch:4,scenes:[{t:"00:26:00",x:1,img:"frames/barbie_00-26-00.jpg"},{t:"00:32:23",x:2,img:"frames/barbie_00-32-23.jpg"},{t:"00:45:10",x:1.5,img:"frames/barbie_00-45-10.jpg"}]},
+  {title:"Clueless",year:1995,batch:4,scenes:[{t:"00:22:10",x:1,img:"frames/clueless_00-22-10.jpg"},{t:"00:27:37",x:1.5,img:"frames/clueless_00-27-37.jpg"},{t:"01:11:10",x:2,img:"frames/clueless_01-11-10.jpg"}]}
+];
+// Which films the daily run uses. While testing, set to a batch number to play only that batch; null mixes every film.
+// Film sets by day: #149 (1 Dec) plays test 3; from #150 (2 Dec, from midnight UK) it's test 4.
+const TEST_BATCH = DAY>=150 ? 4 : 3;
+const POOL = TEST_BATCH ? FILMS.filter(f=>f.batch===TEST_BATCH) : FILMS;
+
+// Other names people type for a title; searched as well as the title itself.
+const ALIASES = {
+  "Star Wars":["Star Wars: A New Hope","Star Wars Episode IV","A New Hope"],
+  "Star Wars: The Empire Strikes Back":["Star Wars Episode V"],
+  "Star Wars: Return of the Jedi":["Star Wars Episode VI"],
+  "Star Wars: The Phantom Menace":["Star Wars Episode I"],
+  "Star Wars: Attack of the Clones":["Star Wars Episode II"],
+  "Star Wars: Revenge of the Sith":["Star Wars Episode III"],
+  "Raiders of the Lost Ark":["Indiana Jones and the Raiders of the Lost Ark","Indiana Jones"],
+  "The Shawshank Redemption":["Shawshank"],
+  "Men in Black":["MIB"],
+  "Kill Bill: Vol. 1":["Kill Bill","Kill Bill Volume 1"],
+  "Mrs. Doubtfire":["Mrs Doubtfire","Doubtfire"],
+  "Spider-Man":["Spiderman"],
+  "The Devil Wears Prada":["Devil Wears Prada"],
+  "E.T. the Extra-Terrestrial":["ET"],
+  "Harry Potter and the Sorcerer's Stone":["Harry Potter and the Philosopher's Stone"],
+  "The Avengers":["Avengers Assemble","Marvel's The Avengers"],
+  "Monsters, Inc.":["Monsters Inc"],
+  "Saving Private Ryan":["Private Ryan"]
+};
+
+// Extra titles so the guess box isn't a giveaway.
+const DECOYS = ["101 Dalmatians","10 Things I Hate About You","12 Years a Slave","13 Going on 30","1917","2001: A Space Odyssey","27 Dresses","28 Days Later","300","The 40-Year-Old Virgin","50 First Dates","A Beautiful Mind","A Bug's Life","Ace Ventura: Pet Detective","A Christmas Story","A Clockwork Orange","A Few Good Men","Air Force One","Airplane!","Akira","Aladdin (2019)","Alice in Wonderland","Alice Through the Looking Glass","Alien","Alien 3","Aliens","Almost Famous","Alvin and the Chipmunks","Amadeus","The Amazing Spider-Man","The Amazing Spider-Man 2","Amélie","American Beauty","American Pie","American Sniper","An American Tail","Anastasia","Anchorman: The Legend of Ron Burgundy","A Nightmare on Elm Street","Annie","Annie Hall","Anora","Ant-Man","Antz","Apocalypse Now","Apollo 13","Aquaman","A Quiet Place","Argo","The Aristocats","Armageddon","Arrival","As Good as It Gets","A Star Is Born","Atlantis: The Lost Empire","Austin Powers: International Man of Mystery","Avatar: The Way of Water","The Avengers","Avengers: Age of Ultron","Avengers: Endgame","Avengers: Infinity War","The Babadook","Babe","Babe: Pig in the City","Baby Driver","Back to the Future Part II","Back to the Future Part III","Bad Boys II","The Bad Guys","Bambi","Barbie","Batman","Batman Begins","Batman Forever","Batman Returns","Batman & Robin","Batman v Superman: Dawn of Justice","Beauty and the Beast","Beauty and the Beast (2017)","Bee Movie","Beetlejuice","Beetlejuice Beetlejuice","Being John Malkovich","Ben-Hur","Beverly Hills Cop","Big","Big Daddy","Big Hero 6","The Big Lebowski","The Big Short","Billy Madison","The Birds","Black Hawk Down","Black Panther","Black Swan","Blade Runner","Blade Runner 2049","The Blair Witch Project","Blazing Saddles","The Blind Side","The Blues Brothers","Bohemian Rhapsody","Bolt","Bonnie and Clyde","Borat","The Boss Baby","The Bourne Identity","The Bourne Supremacy","The Bourne Ultimatum","The Boy and the Heron","Bram Stoker's Dracula","Brave","Braveheart","Breakfast at Tiffany's","The Breakfast Club","Bridesmaids","Bridget Jones's Diary","Bridget Jones: The Edge of Reason","Bridge to Terabithia","Brokeback Mountain","Brother Bear","Bruce Almighty","Butch Cassidy and the Sundance Kid","Cape Fear","Captain America: Civil War","Captain America: The First Avenger","Captain America: The Winter Soldier","Captain Marvel","Carlito's Way","Cars","Cars 2","Cars 3","Casablanca","Casino","Casino Royale","Casper","Cast Away","Castle in the Sky","Catch Me If You Can","Center Stage","Charlie and the Chocolate Factory","Chicago","Chicken Little","Chicken Run","Child's Play","Chinatown","Christopher Robin","The Chronicles of Narnia: The Lion, the Witch and the Wardrobe","Cinderella","Cinderella (2015)","Cinderella Man","Citizen Kane","Click","Close Encounters of the Third Kind","Cloudy with a Chance of Meatballs","Clueless","Coco","Coming to America","Conclave","The Conjuring","Cool Runnings","Coraline","Corpse Bride","Coyote Ugly","Crazy Rich Asians","Crazy, Stupid, Love.","Creed","Creed II","The Croods","Crouching Tiger, Hidden Dragon","Cruella","The Curious Case of Benjamin Button","Dances with Wolves","The Dark Crystal","The Dark Knight","The Dark Knight Rises","Dawn of the Planet of the Apes","The Day After Tomorrow","Dead Poets Society","Deadpool","Deadpool 2","Deadpool & Wolverine","The Departed","Despicable Me","Despicable Me 2","Die Hard","Die Hard 2","Die Hard with a Vengeance","Dirty Dancing","District 9","Divergent","Django Unchained","Doctor Strange","Doctor Zhivago","Dodgeball","Donnie Brasco","Donnie Darko","Dr. Dolittle","Drive","Dr. No","Dumb and Dumber","Dumbo","Dune","Dune: Part Two","Dunkirk","Easy A","Edward Scissorhands","Elemental","Elf","Elvis","The Emperor's New Groove","Encanto","Enchanted","Erin Brockovich","Eternal Sunshine of the Spotless Mind","E.T. the Extra-Terrestrial","Everything Everywhere All at Once","The Exorcist","Face/Off","Fame","Fantasia","Fantasia 2000","Fantastic Beasts and Where to Find Them","Fantastic Mr. Fox","Fargo","The Fast and the Furious","Fast Five","Ferris Bueller's Day Off","Field of Dreams","The Fifth Element","The Fighter","Finding Dory","The Firm","Flashdance","Flubber","Flushed Away","Footloose","Ford v Ferrari","Four Weddings and a Funeral","The Fox and the Hound","Freaky Friday","Free Guy","Free Willy","Friday the 13th","From Russia with Love","Frozen II","The Fugitive","Full Metal Jacket","Furiosa","Furious 7","Fury","Galaxy Quest","Garfield","Get Out","Ghost","Ghostbusters: Afterlife","Ghostbusters II","Gladiator II","Glass Onion","The Godfather Part II","The Godfather Part III","Godzilla","The Golden Compass","GoldenEye","Goldfinger","Gone Girl","Gone in 60 Seconds","Gone with the Wind","The Good Dinosaur","Goodfellas","The Good, the Bad and the Ugly","Good Will Hunting","The Goonies","The Graduate","The Grand Budapest Hotel","Gran Torino","Grave of the Fireflies","Gravity","Grease 2","The Great Escape","The Greatest Showman","The Great Gatsby","The Great Mouse Detective","Green Book","The Green Mile","Gremlins","Gremlins 2: The New Batch","The Grinch","Groundhog Day","Grown Ups","Guardians of the Galaxy","Guardians of the Galaxy Vol. 2","Guardians of the Galaxy Vol. 3","Hacksaw Ridge","Hairspray","Halloween","The Hangover","Happy Feet","Happy Gilmore","Harry Potter and the Chamber of Secrets","Harry Potter and the Deathly Hallows: Part 1","Harry Potter and the Deathly Hallows: Part 2","Harry Potter and the Goblet of Fire","Harry Potter and the Half-Blood Prince","Harry Potter and the Order of the Phoenix","Harry Potter and the Prisoner of Azkaban","Harry Potter and the Sorcerer's Stone","Heat","Heathers","Hellboy","The Help","Her","Hercules","Hereditary","Hidden Figures","High School Musical","Hitch","The Hobbit: An Unexpected Journey","The Hobbit: The Battle of the Five Armies","The Hobbit: The Desolation of Smaug","Hocus Pocus","The Holdovers","Holes","The Holiday","Home Alone 2: Lost in New York","Home Alone 3","Honey, I Shrunk the Kids","Hook","Hoosiers","Hotel Transylvania","Hot Fuzz","Howl's Moving Castle","How the Grinch Stole Christmas","How to Lose a Guy in 10 Days","How to Train Your Dragon","How to Train Your Dragon 2","The Hunchback of Notre Dame","The Hunger Games","The Hunger Games: Catching Fire","The Hunger Games: Mockingjay – Part 1","The Hurt Locker","I Am Legend","Ice Age","Ice Age: The Meltdown","The Imitation Game","Inception","The Incredible Hulk","The Incredibles","Incredibles 2","Independence Day","Indiana Jones and the Dial of Destiny","Indiana Jones and the Kingdom of the Crystal Skull","Indiana Jones and the Last Crusade","Indiana Jones and the Temple of Doom","Inglourious Basterds","Inside Man","Inside Out","Inside Out 2","Insidious","Interview with the Vampire","Into the Woods","The Irishman","The Iron Giant","Iron Man 2","Iron Man 3","Isle of Dogs","It","The Italian Job","It's a Wonderful Life","Jackie Brown","Jaws 2","Jaws 3-D","Jerry Maguire","JFK","Jingle All the Way","John Wick","John Wick: Chapter 2","John Wick: Chapter 4","Jojo Rabbit","Joker","Jumanji","Jumanji: Welcome to the Jungle","The Jungle Book","The Jungle Book (2016)","Juno","Jurassic Park","Jurassic Park III","Jurassic World","Jurassic World Dominion","Jurassic World: Fallen Kingdom","Justice League","The Karate Kid","Kick-Ass","Kiki's Delivery Service","Kill Bill: Vol. 2","Killers of the Flower Moon","Kindergarten Cop","King Kong","The King's Speech","Klaus","Knives Out","Knocked Up","Kong: Skull Island","Kubo and the Two Strings","Kung Fu Panda","Kung Fu Panda 2","Labyrinth","Lady and the Tramp","Lady Bird","La La Land","The Land Before Time","Lawrence of Arabia","Legally Blonde","Legally Blonde 2","The Lego Movie","Léon: The Professional","Les Misérables","Lethal Weapon","Liar Liar","Life of Brian","Life of Pi","Lightyear","Lilo & Stitch","The Lion King (2019)","The Lion King II: Simba's Pride","The Little Mermaid","Little Miss Sunshine","Little Women","Lock, Stock and Two Smoking Barrels","Logan","Look Who's Talking","The Lord of the Rings: The Fellowship of the Ring","The Lord of the Rings: The Return of the King","The Lord of the Rings: The Two Towers","Lost in Translation","The Lost World: Jurassic Park","Love Actually","Luca","Madagascar","Madagascar: Escape 2 Africa","Mad Max","Mad Max 2","Mad Max: Fury Road","Maleficent","Mamma Mia!","Man of Steel","Marriage Story","The Martian","Mary Poppins","Mary Poppins Returns","The Mask","Matilda","The Matrix Reloaded","The Matrix Resurrections","The Matrix Revolutions","The Maze Runner","Mean Girls (2024)","Meet the Fockers","Meet the Parents","Meet the Robinsons","Megamind","Memento","Men in Black 3","Men in Black II","Midnight in Paris","Midsommar","Mighty Joe Young","Million Dollar Baby","Minions","Minority Report","Miracle on 34th Street","Misery","Miss Congeniality","Mission: Impossible","Mission: Impossible – Fallout","Mission: Impossible – Ghost Protocol","The Mitchells vs. the Machines","Moana","Moana 2","Moneyball","Monsters, Inc.","Monsters University","Monsters vs. Aliens","Monty Python and the Holy Grail","Moonlight","Moulin Rouge!","Mr. & Mrs. Smith","Mulan","The Mummy","The Mummy Returns","The Muppet Christmas Carol","My Best Friend's Wedding","My Big Fat Greek Wedding","My Fair Lady","My Neighbor Totoro","Napoleon Dynamite","National Lampoon's Christmas Vacation","National Treasure","Nausicaä of the Valley of the Wind","Never Been Kissed","The NeverEnding Story","Night at the Museum","Night at the Museum: Battle of the Smithsonian","Nightcrawler","The Nightmare Before Christmas","No Country for Old Men","Nomadland","Nope","North by Northwest","The Notebook","No Time to Die","Notting Hill","O Brother, Where Art Thou?","Ocean's Eleven","Ocean's Thirteen","Ocean's Twelve","Office Space","Old School","Oliver & Company","The Omen","Once Upon a Time in America","Once Upon a Time in Hollywood","One Flew Over the Cuckoo's Nest","Onward","Oppenheimer","The Others","Over the Hedge","Oz the Great and Powerful","Pacific Rim","Paddington","Paddington 2","Panic Room","Pan's Labyrinth","Paranormal Activity","Parasite","The Parent Trap","Paul","Pearl Harbor","The Pelican Brief","Percy Jackson & the Olympians: The Lightning Thief","Peter Pan","Pete's Dragon","Philadelphia","Pinocchio","Pirates of the Caribbean: At World's End","Pirates of the Caribbean: Dead Man's Chest","Pirates of the Caribbean: The Curse of the Black Pearl","Pitch Perfect","Planes, Trains and Automobiles","Planet of the Apes","Platoon","Pocahontas","Point Break","The Polar Express","Poltergeist","Ponyo","Poor Things","Porco Rosso","Predator","The Prestige","Pretty Woman","Pride & Prejudice","The Prince of Egypt","The Princess and the Frog","The Princess Bride","The Princess Diaries","Princess Mononoke","Prisoners","Prometheus","The Proposal","Psycho","The Pursuit of Happyness","Puss in Boots","Puss in Boots: The Last Wish","Raging Bull","Rain Man","Ralph Breaks the Internet","Rambo: First Blood","Ratatouille","Raya and the Last Dragon","Rear Window","Remember the Titans","The Rescuers","Reservoir Dogs","The Revenant","The Ring","Rio","Rise of the Guardians","Rise of the Planet of the Apes","Robin Hood","RoboCop","Rocketman","Rocky Balboa","Rocky Horror Picture Show","Rocky II","Rocky III","Rocky IV","Rocky V","Rogue One: A Star Wars Story","Roman Holiday","Romeo + Juliet","Room","Rudy","Runaway Bride","Rush Hour","The Sandlot","The Santa Clause","Saturday Night Fever","Save the Last Dance","Saving Private Ryan","Saw","Scarface","Schindler's List","School of Rock","Scooby-Doo","Scott Pilgrim vs. the World","Scream","Scrooged","Se7en","The Secret Life of Pets","Shakespeare in Love","Shang-Chi and the Legend of the Ten Rings","The Shape of Water","Shark Tale","Shaun of the Dead","Shazam!","Sherlock Holmes","She's All That","Shrek 2","Shrek Forever After","Shrek the Third","Shutter Island","Signs","The Silence of the Lambs","Silver Linings Playbook","Sin City","Sing","Singin' in the Rain","Sister Act","Sister Act 2: Back in the Habit","Skyfall","Sleeping Beauty","Sleepless in Seattle","Slumdog Millionaire","Snatch","Snow White and the Seven Dwarfs","The Social Network","Solo: A Star Wars Story","Some Like It Hot","Soul","The Sound of Music","Spaceballs","Space Jam","Spectre","Speed","Spider-Man 2","Spider-Man 3","Spider-Man: Across the Spider-Verse","Spider-Man: Far From Home","Spider-Man: Homecoming","Spider-Man: Into the Spider-Verse","Spider-Man: No Way Home","Spirited Away","Split","Spotlight","Spy Kids","Stand by Me","Stardust","Star Trek","Star Trek II: The Wrath of Khan","Star Trek Into Darkness","Star Wars: Attack of the Clones","Star Wars: Return of the Jedi","Star Wars: Revenge of the Sith","Star Wars: The Empire Strikes Back","Star Wars: The Force Awakens","Star Wars: The Last Jedi","Star Wars: The Phantom Menace","Star Wars: The Rise of Skywalker","Step Brothers","Step Up","The Sting","Strange World","Stuart Little","Stuart Little 2","Suicide Squad","Sunset Boulevard","Superbad","Superman","Superman II","The Super Mario Bros. Movie","The Sword in the Stone","Taken","Talladega Nights","Tangled","Tarzan","Taxi Driver","Ted","Teen Wolf","Tenet","The Terminal","The Terminator","Terminator 2: Judgment Day","Terminator 3: Rise of the Machines","Thelma & Louise","The Theory of Everything","There's Something About Mary","There Will Be Blood","The Thing","Thor","Thor: Ragnarok","Three Billboards Outside Ebbing, Missouri","Three Men and a Baby","Titanic II","Tootsie","Top Gun: Maverick","Total Recall","Toy Story 2","Toy Story 3","Toy Story 4","Trading Places","Training Day","Transformers","Treasure Planet","Trolls","Tron","Tron: Legacy","Tropic Thunder","True Grit","True Lies","Turning Red","Twelve Monkeys","Twilight","The Twilight Saga: New Moon","Twister","Twisters","Unbreakable","The Untouchables","Up in the Air","Us","The Usual Suspects","Venom","Vertigo","V for Vendetta","Walk the Line","Wallace & Gromit: The Curse of the Were-Rabbit","WALL-E","War for the Planet of the Apes","Watchmen","The Waterboy","Wayne's World","Wedding Crashers","West Side Story","What Women Want","When Harry Met Sally...","Whiplash","Who Framed Roger Rabbit","Wicked","The Wild Robot","Willow","Willy Wonka & the Chocolate Factory","The Wind Rises","Winnie the Pooh","Wish","The Wizard of Oz","The Wolf of Wall Street","Wonder Woman","Wonka","The World's End","Wreck-It Ralph","X2","X-Men","X-Men: Days of Future Past","Young Frankenstein","Your Name","You've Got Mail","Zathura","Zodiac","Zombieland","Zoolander","Zootopia"];
+const ALL_TITLES = [...new Map([...FILMS.map(f=>[f.title,f.year]),...DECOYS.map(t=>[t,null])]).entries()].map(([t,y])=>({t,y})).sort((a,b)=>a.t.localeCompare(b.t));
+
+// ---------- daily seed ----------
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyOrder(){const r=rng(DAY*7919+13);const a=POOL.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ORDER = dailyOrder();
+const KEY = "timestamp:v6:day:"+DAY;
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+// ---------- state ----------
+let S = null;
+const $ = s=>document.querySelector(s);
+const app = $("#app");
+const norm = s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^the\s+/,"").replace(/[^a-z0-9]/g,"");
+const fmt = n=>n.toLocaleString("en-US");
+$("#ep").textContent = "#"+DAY;
+$("#foot").textContent = `${POOL.length} films · every frame taken at the exact timecode shown`;
+
+function newRun(){S={i:0,score:0,lives:LIVES,log:[],phase:"pick",streak:0,bestStreak:0,clues:CLUES,skips:SKIPS,ghost:false,funLog:[]}}
+function film(){return POOL[ORDER[S.i]]}
+function scene(sc){return Array.isArray(sc)?{t:sc[0],d:sc[1]}:sc}
+
+function renderHud(){
+  $("#hud").hidden = !S;
+  if(!S) return;
+  $("#score").textContent = fmt(S.score);
+  const nx=streakMult(S.streak+1), sk=$("#streak");
+  sk.hidden=S.streak<1||S.ghost;
+  sk.innerHTML=`🔥 ${S.streak} <b>next ×${nx}</b>`;
+  if(S.ghost){$("#lives").innerHTML=`<span class="fun">FOR FUN</span>`;return}
+  $("#lives").innerHTML = Array.from({length:LIVES},(_,k)=>`<i class="life ${k>=S.lives?"lost":""}" title="life"></i>`).join("");
+}
+
+// ---------- screens ----------
+function intro(){
+  S=null;renderHud();document.body.classList.remove("inround");
+  app.innerHTML=`<section class="intro">
+    <div class="kick">TODAY'S TIMESTAMP · #${DAY}</div>
+    <h1>One film. Three frames.<br><em>Name it fast.</em></h1>
+    <button class="cta" id="start" type="button">Start today's run</button>
+    <div class="rules">
+      <div class="rule"><b>Watch</b><p>Each film starts on its hardest frame and gets easier every ${TIER_SECONDS} seconds. Tap a later ticket to jump ahead early.</p></div>
+      <div class="rule"><b>Score</b><p>Name it on frame 1 for ×2 points (${fmt(MAX_PTS*2)}), frame 2 for ×1.5, frame 3 for ×1.</p></div>
+      <div class="rule"><b>Guess</b><p>Wrong guesses cost a life, but the clock keeps running, so you can guess again.</p></div>
+      <div class="rule"><b>Clue &amp; skip</b><p>One clue per run (year, star and the title's letters, half points). One skip per run (costs a life).</p></div>
+      <div class="rule"><b>Streak</b><p>Solve films in a row with no wrong guesses: ×1.2, ×1.5, then ×2. A miss resets it.</p></div>
+      <div class="rule"><b>Survive</b><p>${LIVES} lives. Wrong guesses, timeouts and skips cost one. Out? Keep playing for fun.</p></div>
+    </div>
+  </section>`;
+  preloadFilm(0);
+  $("#start").onclick=()=>{SFX.unlock();SFX.start();newRun();round()};
+}
+
+// Each film plays its three frames in order: hardest (×2), then medium (×1.5), then easiest (×1), switching every 10 seconds.
+function stages(f){return f.scenes.map(scene).map((s,k)=>({...s,k})).sort((a,b)=>(b.x||1)-(a.x||1)||a.k-b.k)}
+
+function round(){
+  S.phase="load";S.stage=-1;S.clueOn=false;S.tierX=null;renderHud();
+  const f=film(), sc=stages(f), r0=S.i;S.sc=sc;
+  app.innerHTML=`<section style="display:flex;flex-direction:column;gap:16px">
+    <div class="roundhead"><span>Film <strong>${S.i+1}</strong> of ${POOL.length}</span><span id="rh">Frame 1 of 3</span></div>
+    <div class="reel">${sc.map((s,k)=>`<button class="tc" data-k="${k}" type="button" disabled>${s.t}<small><span class="mult m${String(TIERS[k]).replace(".","")}">×${TIERS[k]}</span></small></button>`).join("")}</div>
+    <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
+    <div class="timer"><i id="bar"></i><span class="mark" style="left:33.33%"></span><span class="mark" style="left:66.66%"></span></div>
+    <div class="timerrow"><span>Time <b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
+    <form class="guess" id="gform" autocomplete="off">
+      <input id="guess" placeholder="Get ready…" disabled aria-label="Film title">
+      <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled>💡</button>
+      <button class="pw" id="skip2" type="button" aria-label="Skip, costs a life" disabled>⏭</button>
+      <button class="go" id="go" disabled>Guess</button>
+      <ul class="sugg" id="sugg" hidden></ul>
+    </form>
+    <div class="clue" id="clue" hidden></div>
+    <div class="powers"><button class="ghost" id="cluebtn" type="button" disabled></button><button class="ghost" id="skip" type="button" disabled></button></div>
+    <div id="verdict"></div>
+  </section>`;
+  renderPowers(false);
+  if(TOUCH){document.body.classList.add("inround");jumpTo0()}
+  app.querySelectorAll(".tc").forEach(b=>{
+    b.onmousedown=e=>{if(document.activeElement===$("#guess"))e.preventDefault()};   // don't steal focus from the guess box
+    b.onclick=()=>{const typing=document.body.classList.contains("typing");jumpTo(+b.dataset.k);if(typing){const i=$("#guess");if(i&&!i.disabled)i.focus({preventScroll:true});fitTyping()}};
+  });
+  ["#clue2","#skip2"].forEach(id=>{$(id).onmousedown=e=>e.preventDefault()});
+  $("#clue2").onclick=()=>{useClue();const i=$("#guess");if(i&&!i.disabled)i.focus({preventScroll:true});fitTyping()};
+  $("#skip2").onclick=()=>$("#skip").click();
+  Promise.all(sc.map(s=>getImg(s.img))).then(()=>{if(S&&S.i===r0&&S.phase==="load")ready()}).catch(()=>{
+    if(!S||S.i!==r0)return;
+    $(".shut").innerHTML=`<div class="cd"><span>The frames didn't load. No life lost.</span><button class="cta" id="reload" type="button">Try again</button></div>`;
+    $("#reload").onclick=()=>round();
+  });
+}
+
+// Short "get ready" countdown on the curtain, then the clock starts on the hardest frame.
+function ready(){
+  S.phase="ready";const r0=S.i,t0=performance.now();
+  $(".shut").innerHTML=`<div class="cd"><b id="cdn">${READY_SECONDS}</b><span>Hardest frame first · ×2 points</span></div>`;
+  const step=()=>{
+    if(!S||S.phase!=="ready"||S.i!==r0)return;
+    const left=READY_SECONDS-(performance.now()-t0)/1000;
+    const el=$("#cdn"),sec=Math.max(1,Math.ceil(left));if(el&&el.textContent!==String(sec)){el.textContent=sec;SFX.tick()}
+    if(left<=0)return go();
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  const go=()=>{
+    S.phase="guess";showStage(0);
+    $("#frame").classList.add("open");SFX.curtain();
+    const inp=$("#guess");inp.disabled=false;inp.placeholder=TOUCH?"Tap to type a film title…":"Type a film title…";
+    renderPowers(true);if(!TOUCH)inp.focus();
+    S.t0=performance.now();S.lastHurry=null;
+    wireGuess();tick();
+    preloadFilm(S.i+1);
+  };
+}
+
+// Can't wait? Tap a later ticket to jump straight to that frame: the clock skips ahead to its 10 seconds, at its lower multiplier.
+function jumpTo(k){
+  if(!S||S.phase!=="guess"||k<=S.stage)return;
+  S.t0=Math.min(S.t0,performance.now()-k*TIER_SECONDS*1000);SFX.swap();
+}
+function showStage(k){
+  S.stage=k;const s=S.sc[k];S.pick=s.t;
+  getImg(s.img).then(el=>{if(S.stage!==k)return;$("#img").innerHTML=`<div class="burn">${s.t}</div>`;$("#img").prepend(el.cloneNode())});
+  app.querySelectorAll(".tc").forEach(b=>{const j=+b.dataset.k;b.classList.toggle("chosen",j===k);b.classList.toggle("spent",j<k);const ahead=j>k&&S.phase==="guess";b.classList.toggle("ahead",ahead);b.classList.toggle("nextup",ahead&&j===k+1);b.disabled=!ahead;b.title=ahead?`Jump to this frame now (×${TIERS[j]})`:""});
+  $("#rh").textContent=`Frame ${k+1} of 3 · ×${TIERS[k]}`;
+  if(k>0){const f=$("#frame");f.classList.remove("swap");void f.offsetWidth;f.classList.add("swap")}
+}
+
+// One clue and one skip per run (unlimited when playing for fun).
+function renderPowers(active){
+  const c=$("#cluebtn"),k=$("#skip");if(!c)return;
+  c.innerHTML=S.ghost?"💡 Clue":`💡 Clue · ½ pts<small>${S.clues} left</small>`;
+  k.innerHTML=S.ghost?"⏭ Skip":`⏭ Skip · −1 life<small>${S.skips} left</small>`;
+  c.disabled=!active||S.clueOn||(!S.ghost&&S.clues<1);
+  k.disabled=!active||(!S.ghost&&S.skips<1);
+  const c2=$("#clue2"),k2=$("#skip2");if(c2){c2.disabled=c.disabled;k2.disabled=k.disabled;c2.title=S.ghost?"Clue":`Clue · ½ pts · ${S.clues} left`;k2.title=S.ghost?"Skip":`Skip · −1 life · ${S.skips} left`}
+}
+function useClue(){
+  if(S.phase!=="guess"||S.clueOn||(!S.ghost&&S.clues<1))return;
+  if(!S.ghost)S.clues--;S.clueOn=true;SFX.click();
+  const el=$("#clue");el.hidden=false;el.innerHTML=`<b>CLUE</b>${clueText(film())}`;
+  renderPowers(true);
+}
+
+// Frames load one film at a time, with retries, so a busy server can't leave a blank frame.
+const imgCache={};
+function loadImg(src,tries=4){return new Promise((res,rej)=>{let n=0;const attempt=()=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{if(++n>=tries)rej(new Error("load failed"));else setTimeout(attempt,500*n)};i.src=n?src+"?r="+n:src};attempt()})}
+function getImg(src){return imgCache[src]||(imgCache[src]=loadImg(src).catch(e=>{delete imgCache[src];throw e}))}
+function preloadFilm(i){const f=POOL[ORDER[i]];if(!f)return;f.scenes.reduce((p,sc)=>p.then(()=>getImg(scene(sc).img).catch(()=>{})),Promise.resolve())}
+
+function tick(){
+  if(!S||S.phase!=="guess")return;
+  const left=Math.max(0,ROUND_SECONDS-(performance.now()-S.t0)/1000);
+  const frac=left/ROUND_SECONDS, k=Math.min(2,Math.floor((ROUND_SECONDS-left)/TIER_SECONDS));
+  if(k!==S.stage&&left>0)showStage(k);
+  $("#bar").style.transform=`scaleX(${frac})`;
+  $("#bar").style.background=frac>.66?"var(--amber)":frac>.33?"var(--late)":"var(--bad)";
+  $("#secs").textContent=left.toFixed(1);
+  const sc=Math.ceil(left);if(sc<=5&&sc!==S.lastHurry){S.lastHurry=sc;SFX.hurry()}
+  setTier(tierAt(left));
+  const fs=$("#fsecs");if(fs){fs.textContent=left.toFixed(1);$("#fbar").style.transform=`scaleX(${frac})`}
+  $("#worth").textContent=S.ghost?"for fun":fmt(points(left));
+  if(left<=0){finishRound(false,null,0,true);return}
+  S.raf=requestAnimationFrame(tick);
+}
+function points(left){if(S.ghost)return 0;return Math.round(MAX_PTS*tierAt(left)*(S.clueOn?CLUE_MULT:1)*streakMult(S.streak+1))}
+// The ×2 / ×1.5 / ×1 badge under the timer; a soft blip each time it drops.
+function setTier(x){const el=$("#tier");if(!el||S.tierX===x)return;const drop=S.tierX!=null&&S.tierX>x;S.tierX=x;el.textContent="×"+x;el.className="xb x"+String(x).replace(".","")+(drop?" drop":"");const ft=$("#ftier");if(ft){ft.textContent="×"+x;ft.className="xb x"+String(x).replace(".","")}if(drop)SFX.tier()}
+
+// ---------- forgiving title search ----------
+// Exact substring matches rank first; then close misspellings ("forest gump", "titantic", "jurasic").
+function lev(a,b){if(a===b)return 0;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p[j-2]+1)}p=c}return p[b.length]}
+const STOP=new Set(["the","a","an","of","and"]);
+const words=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w));
+const tol=n=>n<3?0:n<5?1:n<9?2:3;
+function wordDist(w,t){if(t.startsWith(w))return 0;return Math.min(lev(w,t),w.length<t.length?lev(w,t.slice(0,w.length)):Infinity)}
+function matchScore(q,title){
+  const nq=norm(q),nt=norm(title);if(!nq)return Infinity;
+  if(nq===nt)return -1;   // an exact title always comes first
+  const i=nt.indexOf(nq);if(i>=0)return i*0.01;
+  let best=Infinity;
+  const whole=Math.min(lev(nq,nt),lev(nq,nt.slice(0,nq.length)));
+  if(whole<=tol(nq.length))best=1+whole;
+  const qw=words(q),tw=words(title);
+  if(qw.length&&tw.length){let sum=0,ok=true;for(const w of qw){let m=Infinity;for(const t of tw)m=Math.min(m,wordDist(w,t));if(m>tol(w.length)){ok=false;break}sum+=m}if(ok)best=Math.min(best,1+sum)}
+  return best;
+}
+
+function wireGuess(){
+  const inp=$("#guess"),ul=$("#sugg"),go=$("#go");let hits=[],on=0;
+  const draw=()=>{
+    const raw=inp.value;
+    hits=norm(raw)?ALL_TITLES.map(x=>[x,Math.min(matchScore(raw,x.t),...(ALIASES[x.t]||[]).map(al=>matchScore(raw,al)+0.001))]).filter(p=>p[1]<Infinity).sort((a,b)=>a[1]-b[1]||a[0].t.length-b[0].t.length).slice(0,12).map(p=>p[0]):[];
+    on=Math.min(on,Math.max(0,hits.length-1));
+    ul.hidden=!hits.length;go.disabled=!hits.length;
+    ul.innerHTML=hits.map((h,k)=>`<li class="${k===on?"on":""}" data-k="${k}">${h.t}</li>`).join("");
+  };
+  inp.oninput=()=>{on=0;draw()};
+  // On phones the keyboard covers half the screen: once it opens, scroll so the frame sits at the top, above the guess box.
+  // Phones: open the keyboard ourselves with preventScroll, so Safari doesn't scroll the page when you tap the box.
+  // (The page already sits so the box is above the keyboard.) Taps while it's focused behave normally.
+  inp.addEventListener("touchend",e=>{
+    if(inp.disabled||document.activeElement===inp)return;
+    e.preventDefault();
+    const rl=$(".reel"),y=rl?Math.max(0,Math.round(rl.getBoundingClientRect().top+window.scrollY-8)):window.scrollY;
+    setScroll(y);
+    inp.focus({preventScroll:true});
+    setScroll(y);
+  },{passive:false});
+  inp.onkeydown=e=>{
+    if(e.key==="ArrowDown"){e.preventDefault();on=Math.min(on+1,hits.length-1);draw()}
+    else if(e.key==="ArrowUp"){e.preventDefault();on=Math.max(on-1,0);draw()}
+    else if(e.key==="Escape"){ul.hidden=true}
+  };
+  ul.onmousedown=e=>{const li=e.target.closest("li");if(li){e.preventDefault();submit(hits[+li.dataset.k].t)}};
+  $("#gform").onsubmit=e=>{e.preventDefault();if(hits[on])submit(hits[on].t)};
+  $("#skip").onclick=()=>{if(S.phase!=="guess"||(!S.ghost&&S.skips<1))return;if(!S.ghost)S.skips--;finishRound(false,"(skipped)",0,false,true)};
+  $("#cluebtn").onclick=useClue;
+}
+
+// Phones: keep the frame, clock and guess box together in the part of the screen the keyboard leaves free.
+function fitTyping(){
+  if(!document.body.classList.contains("typing"))return;
+  const vv=window.visualViewport, h=vv?vv.height:innerHeight;
+  document.documentElement.style.setProperty("--vvh",h+"px");
+  window.scrollTo(0,0);
+  const inp=$("#guess"),ul=$("#sugg");
+  if(inp&&ul){const room=h-inp.getBoundingClientRect().bottom-(vv?vv.offsetTop:0)-12;ul.style.maxHeight=Math.max(96,Math.min(270,room))+"px"}
+}
+
+
+// Instant scroll that Safari respects (smooth scrolling gets cancelled while the keyboard animates).
+function setScroll(y){window.scrollTo(0,y);const se=document.scrollingElement||document.documentElement;if(Math.abs(se.scrollTop-y)>1)se.scrollTop=y}
+function jumpTo0(){setScroll(0);requestAnimationFrame(()=>setScroll(0))}
+
+function submit(title){
+  if(S.phase!=="guess")return;
+  const left=Math.max(0,ROUND_SECONDS-(performance.now()-S.t0)/1000);
+  if(norm(title)===norm(film().title))return finishRound(true,title,left,false);
+  // Wrong: costs a life, but the clock keeps running and you can guess again.
+  S.streak=0;
+  if(!S.ghost)S.lives--;
+  renderHud();
+  $("#frame").classList.remove("shake");void $("#frame").offsetWidth;$("#frame").classList.add("shake");
+  SFX.wrong();if(!S.ghost)SFX.life();
+  if(!S.ghost&&S.lives<=0)return finishRound(false,title,left,false);
+  const inp=$("#guess");inp.value="";$("#sugg").hidden=true;$("#go").disabled=true;if(!TOUCH)inp.focus();
+  $("#verdict").innerHTML=`<div class="verdict no flash"><div><div class="t">Not ${title}.</div><div class="s">${S.ghost?"Just for fun · keep guessing":`−1 life · ${S.lives} ${S.lives===1?"life":"lives"} left · keep guessing`}</div></div></div>`;
+  const t=$("#ftoast");if(t){t.textContent=`Not ${title} · ${S.ghost?"keep guessing":"−1 life"}`;t.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(()=>t.classList.remove("show"),1800)}
+}
+
+function finishRound(ok,guess,left,timeout,skipped){
+  S.phase="done";cancelAnimationFrame(S.raf);
+  const f=film(), used=ROUND_SECONDS-left, tx=ok?tierAt(left):null;
+  const pts=ok?points(left):0, sm=ok&&!S.ghost?streakMult(S.streak+1):1;
+  S.score+=pts;
+  if(ok){S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak)}else S.streak=0;
+  if(!ok&&!S.ghost&&(timeout||skipped))S.lives--;      // a wrong guess already took its life
+  renderHud();
+  $("#guess").disabled=true;$("#go").disabled=true;$("#sugg").hidden=true;renderPowers(false);
+  app.querySelectorAll(".tc").forEach(b=>{b.classList.remove("chosen","ahead","nextup");b.disabled=true});
+  (S.ghost?S.funLog:S.log).push({title:f.title,year:f.year,ok,pts,secs:ok?+used.toFixed(1):null,pick:S.pick,tries:S.stage+1,x:tx,sm,clue:S.clueOn});
+  const lost=skipped?"Skipped":timeout?"Time's up":"Not "+guess;
+  const msg=ok?`${f.title} <span class="s">(${f.year})</span>`:`${lost}. It was ${f.title} <span class="s">(${f.year})</span>`;
+  const last=S.i>=POOL.length-1, died=!S.ghost&&S.lives<=0;
+  if(died)S.saved=saveResult();          // the scored run ends here; anything after is for fun
+  const over=died||last, more=died&&!last;
+  const sub=S.ghost?(ok?`Solved in ${used.toFixed(1)}s · just for fun`:"Just for fun")
+    :ok?`Solved in ${used.toFixed(1)}s on frame ${S.stage+1} · ×${tx}${S.clueOn?" · clue ½":""}${sm>1?` · 🔥 ×${sm} streak`:""}`
+    :died?"Out of lives. Your score is locked in.":`${S.lives} ${S.lives===1?"life":"lives"} left`;
+  const v=$("#verdict");
+  v.innerHTML=`<div class="verdict ${ok?"ok":"no"} ${ok?"":"flash"}">
+    <div><div class="t">${msg}</div><div class="s">${sub}</div></div>
+    <div class="vbtns"><span class="pts">${S.ghost?"":ok?"+"+fmt(pts):(skipped||timeout)?"−1 life":""}</span>
+    ${more?`<button class="ghost" id="fun" type="button">Keep playing for fun</button>`:""}
+    <button class="cta" id="next" type="button">${over?"See results":"Next film"}</button></div></div>`;
+  if(!ok){if(skipped||timeout){$("#frame").classList.add("shake");SFX.wrong();if(!S.ghost)SFX.life()}}else{sparkle();SFX.correct();if(sm>1)setTimeout(()=>SFX.streak(),550)}
+  // Close the keyboard, hide the guess area and bring the result + "Next film" into view.
+  if(document.activeElement)document.activeElement.blur();
+  document.body.classList.remove("typing");
+  const sec=$("#app>section");if(sec)sec.classList.add("over");
+  const n=$("#next");n.focus({preventScroll:true});
+  if(TOUCH){
+    // Phones: once the keyboard has gone, show the whole screen from the top, unless that would push "Next film" off the bottom.
+    const settle=()=>{if(!S||S.phase!=="done")return;const vh=innerHeight,bottom=v.getBoundingClientRect().bottom+window.scrollY;setScroll(Math.max(0,Math.round(bottom-(vh-16))))};
+    [60,400,800].forEach(ms=>setTimeout(settle,ms));
+    if(window.visualViewport){const once=()=>{visualViewport.removeEventListener("resize",once);settle();setTimeout(settle,250)};visualViewport.addEventListener("resize",once);setTimeout(()=>visualViewport.removeEventListener("resize",once),1500)}
+  }else requestAnimationFrame(()=>{const b=v.getBoundingClientRect(),vh=innerHeight;if(b.bottom>vh-8||b.top<0)window.scrollBy({top:b.bottom-vh+16,behavior:"smooth"})});
+  n.onclick=()=>{SFX.click();if(over)end();else{S.i++;round()}};
+  if(more)$("#fun").onclick=()=>{SFX.click();S.ghost=true;S.i++;renderHud();round()};
+}
+
+// A little burst of pixel stars over the screen when you get one right.
+function sparkle(){
+  const f=$("#frame");if(!f||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cols=["#ffd04a","#4fe0c8","#ff7ab6","#fff4dc"];
+  for(let i=0;i<30;i++){const s=document.createElement("i");s.className="spark";const a=Math.random()*Math.PI*2,d=70+Math.random()*190;
+    s.style.setProperty("--dx",Math.round(Math.cos(a)*d)+"px");s.style.setProperty("--dy",Math.round(Math.sin(a)*d*.6)+"px");
+    s.style.background=cols[i%4];s.style.animationDelay=(Math.random()*.2).toFixed(2)+"s";f.appendChild(s);setTimeout(()=>s.remove(),1400)}
+}
+
+// ---------- results ----------
+function color(e){if(!e.ok)return"var(--bad)";const t=e.tries||1;return t===1?"var(--good)":t===2?"var(--mid)":"var(--late)"}
+function emoji(e){if(!e.ok)return"🟥";const t=e.tries||1;return t===1?"🟩":t===2?"🟨":"🟧"}
+// Placeholder percentile: assumes scores roughly normal (mean 6,000, sd 4,500). Replace with real daily scores once there's a backend.
+function topPct(score){const z=(score-9000)/6000;const cdf=.5*(1+erf(z/Math.SQRT2));return Math.max(1,Math.min(99,Math.round((1-cdf)*100)))}
+function erf(x){const t=1/(1+.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+
+function saveResult(){
+  const solved=S.log.filter(e=>e.ok).length;
+  const res={day:DAY,score:S.score,solved,log:S.log,top:topPct(S.score),best:S.bestStreak,diedAt:S.lives<=0?S.i:null};
+  store.set(KEY,res);
+  const st=store.get("timestamp:stats")||{played:0,streak:0,best:0,last:null};
+  if(st.last!==DAY){st.played++;st.streak=st.last===DAY-1?st.streak+1:1;st.last=DAY;st.best=Math.max(st.best,S.score);store.set("timestamp:stats",st)}
+  return res;
+}
+function end(){
+  const res=S.saved||store.get(KEY)||saveResult();
+  if(S.ghost){res.fun={solved:S.funLog.filter(e=>e.ok).length,played:S.funLog.length};store.set(KEY,res)}
+  SFX.end();
+  results(res);
+}
+// After running out of lives: play the rest of today's films with no points.
+function playForFun(r){SFX.unlock();SFX.click();newRun();Object.assign(S,{ghost:true,i:r.diedAt+1,score:r.score,lives:0,saved:r});round()}
+
+// Where friends go to play. The page can't reliably read its own address inside the viewer, so it's set here.
+const SHARE_URL = "https://timestampmovie.com";
+function shareText(r){
+  return `🎬 Timestamp #${r.day}\nI got ${fmt(r.score)} · ${r.solved}-film run${(r.best||0)>1?` · 🔥${r.best}`:""}\n${r.log.map(emoji).join("")}\nTop ${r.top}% today\nPlay today's Timestamp: ${SHARE_URL}`;
+}
+
+function results(r){
+  S=null;renderHud();document.body.classList.remove("inround");window.scrollTo(0,0);
+  const st=store.get("timestamp:stats")||{played:1,streak:1,best:r.score};
+  const fastest=r.log.filter(e=>e.ok).sort((a,b)=>a.secs-b.secs)[0];
+  app.innerHTML=`<section class="end">
+    <div class="kicker">THE END · Timestamp #${r.day} · Top ${r.top}% today</div>
+    <div class="big">${fmt(r.score)}<small>PTS</small></div>
+    <div class="stats">
+      <div class="stat"><b>${r.solved}</b><span>Film run</span></div>
+      <div class="stat"><b>${r.best||0}</b><span>Best streak</span></div>
+      <div class="stat"><b>${fastest?fastest.secs+"s":"—"}</b><span>Fastest</span></div>
+      <div class="stat"><b>${st.streak}</b><span>Day streak</span></div>
+    </div>
+    <div class="strip">${r.log.map(e=>`<i class="chip" style="background:${color(e)}" title="${e.title}"></i>`).join("")}</div>
+    <div class="log">${r.log.map(e=>`<div><i class="dot" style="background:${color(e)}"></i><span>${e.title} <span class="m">${e.year}</span></span><span class="m t">${e.pick}</span><span class="m">${e.ok?"+"+fmt(e.pts)+" · "+e.secs+"s"+((e.tries||1)>1?" · frame "+e.tries:""):"missed"}</span></div>`).join("")}</div>
+    <div class="share" id="share">${shareText(r).replace(SHARE_URL,`<a href="${SHARE_URL}" target="_blank" rel="noopener">${SHARE_URL}</a>`)}</div>
+    ${r.fun?`<div class="next">Just for fun after the credits: ${r.fun.solved} of ${r.fun.played} more films named.</div>`:""}
+    <div class="actions"><button class="cta" id="copy" type="button">Share your Timestamp</button>${r.diedAt!=null&&!r.fun&&r.diedAt<POOL.length-1?`<button class="ghost" id="fun" type="button">Keep playing for fun</button>`:""}<span class="next" id="cd"></span></div>
+  </section>`;
+  if($("#fun"))$("#fun").onclick=()=>playForFun(r);
+  $("#copy").onclick=async()=>{
+    const b=$("#copy");
+    try{await navigator.clipboard.writeText(shareText(r));b.textContent="Copied"}
+    catch(e){const sel=getSelection(),rg=document.createRange();rg.selectNodeContents($("#share"));sel.removeAllRanges();sel.addRange(rg);b.textContent="Selected, press copy"}
+    setTimeout(()=>b.textContent="Share your Timestamp",1800);
+  };
+  countdown();
+}
+let cdTimer;
+function countdown(){
+  clearInterval(cdTimer);
+  const upd=()=>{const el=$("#cd");if(!el)return clearInterval(cdTimer);if(ukDay()!==DAY)return location.reload();const u=ukParts();let ms=Math.max(0,86400000-((u.hour*60+u.minute)*60+u.second)*1000);const h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;el.innerHTML=`Come back tomorrow for a new Timestamp · <b>${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}</b>`};
+  upd();cdTimer=setInterval(upd,1000);
+}
+
+$("#reset").onclick=()=>{store.del(KEY);if(S)cancelAnimationFrame(S.raf);intro()};
+
+// ---------- night sky ----------
+(function(){
+  const c=document.getElementById("sky");if(!c)return;const g=c.getContext("2d");const P=3;
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let W,H,stars=[],shoot=null,next=4000;
+  const cols=["#fff4dc","#fff4dc","#fff4dc","#ffd04a","#4fe0c8","#ff7ab6"];
+  function size(){W=c.width=Math.ceil(innerWidth/P);H=c.height=Math.ceil(innerHeight/P);
+    stars=Array.from({length:Math.round(W*H/180)},()=>({x:Math.random()*W|0,y:Math.random()*H*.9|0,p:Math.random()*6.3,s:.4+Math.random()*1.4,c:cols[Math.random()*cols.length|0],big:Math.random()<.06}))}
+  function draw(t){
+    g.clearRect(0,0,W,H);
+    for(const s of stars){const a=.25+.75*Math.abs(Math.sin(s.p+t/1000*s.s));g.globalAlpha=a;g.fillStyle=s.c;g.fillRect(s.x,s.y,1,1);
+      if(s.big&&a>.8){g.globalAlpha=a*.6;g.fillRect(s.x-1,s.y,1,1);g.fillRect(s.x+1,s.y,1,1);g.fillRect(s.x,s.y-1,1,1);g.fillRect(s.x,s.y+1,1,1)}}
+    if(!shoot&&t>next){shoot={x:Math.random()*W*.7|0,y:Math.random()*H*.35|0,l:0}}
+    if(shoot){shoot.l+=1.6;for(let k=0;k<14;k++){g.globalAlpha=(1-k/14)*Math.max(0,1-shoot.l/90);g.fillStyle="#fff4dc";g.fillRect((shoot.x+shoot.l-k)|0,(shoot.y+(shoot.l-k)*.45)|0,1,1)}
+      if(shoot.l>90){shoot=null;next=t+5000+Math.random()*7000}}
+    g.globalAlpha=1;if(!still)requestAnimationFrame(draw);
+  }
+  size();addEventListener("resize",size);requestAnimationFrame(draw);
+})();
+
+// ---------- 8-bit sound ----------
+// Everything is synthesised with Web Audio (square, triangle and crunchy noise), so there are no audio files.
+const SFX=(()=>{
+  let ctx=null,master=null,muted=store.get("timestamp:muted")===true;
+  const N=m=>440*Math.pow(2,(m-69)/12);   // MIDI note -> Hz
+  function ac(){
+    if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();master=ctx.createGain();master.gain.value=.07;const soft=ctx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=2400;master.connect(soft);soft.connect(ctx.destination)}
+    if(ctx.state==="suspended")ctx.resume();return ctx;
+  }
+  function tone(m,at,dur,{type="triangle",vol=.4,slide=0}={}){
+    const c=ac();if(!c||muted)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(N(m),t);if(slide)o.frequency.linearRampToValueAtTime(N(m+slide),t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(Math.max(vol*.15,.0001),t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);
+  }
+  function noise(at,dur,{vol=.35,freq=900,to=2400}={}){
+    const c=ac();if(!c||muted)return;const t=c.currentTime+at,len=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+    let v=0;for(let i=0;i<len;i++){if(i%10===0)v=Math.random()*2-1;d[i]=v}
+    const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=b;f.type="bandpass";
+    f.frequency.setValueAtTime(freq,t);f.frequency.linearRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+dur);
+    src.connect(f);f.connect(g);g.connect(master);src.start(t);
+  }
+  const seq=(notes,step,opts)=>notes.forEach((m,i)=>m&&tone(m,i*step,step*.9,opts));
+  return {
+    unlock(){ac()},
+    get muted(){return muted},
+    toggle(){muted=!muted;store.set("timestamp:muted",muted);if(!muted)this.click();return muted},
+    click(){tone(84,0,.04,{type:"sine",vol:.12})},
+    start(){seq([72,76,79],.13,{type:"sine",vol:.25});tone(84,.39,.6,{type:"sine",vol:.2})},                 // soft "show's starting" chime
+    tick(){tone(79,0,.06,{type:"sine",vol:.12})},                                                         // pick countdown
+    hurry(){tone(83,0,.06,{type:"sine",vol:.14})},                                                        // last 5 seconds
+    curtain(){noise(0,.7,{vol:.04,freq:300,to:900});seq([67,72],.12,{type:"sine",vol:.16})},               // velvet swish
+    correct(){seq([72,76,79],.1,{type:"triangle",vol:.22});tone(84,.3,.55,{type:"sine",vol:.2})},
+    streak(){seq([84,88],.08,{type:"sine",vol:.14})},
+    wrong(){tone(64,0,.25,{type:"sine",vol:.2});tone(60,.22,.45,{type:"sine",vol:.18,slide:-1})},         // soft "oh no"
+    life(){tone(50,0,.2,{type:"sine",vol:.22,slide:-4})},
+    swap(){seq([72,67],.08,{type:"sine",vol:.14})},
+    tier(){seq([76,71],.07,{type:"sine",vol:.11})},
+    end(){seq([72,76,79,84],.18,{type:"triangle",vol:.2});tone(88,.72,.8,{type:"sine",vol:.16})}
+  };
+})();
+
+function renderMute(){const b=$("#mute");if(!b)return;b.classList.toggle("off",SFX.muted);b.setAttribute("aria-pressed",String(SFX.muted));b.querySelector("span").textContent=SFX.muted?"SOUND OFF":"SOUND ON"}
+$("#mute").onclick=()=>{SFX.toggle();renderMute()};
+renderMute();
+
+// ---------- boot ----------
+const done=store.get(KEY);
+if(done)results(done);else intro();
+</script>
+
+</body>
+</html>
