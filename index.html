@@ -194,18 +194,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @keyframes nudge2{50%{background:var(--gold);color:var(--ink)}}
 .powers .ghost.nudge small{color:inherit}
 .hint{font-family:var(--display);font-size:9px;line-height:1.6;color:var(--gold);text-align:center;letter-spacing:.04em}
-/* Laptops and desktops: Clue and Skip live in the guess row (always on screen), and the clue shows on the frame. */
+/* Laptops and desktops: Clue and Skip keep their own row under the guess box (away from Guess), the frame is a
+   little smaller so that row fits on a laptop screen, and a used clue shows as a strip on the frame. */
 .guess .pw span{display:none}
 .fclue{display:none}
 @media (pointer:fine){
-  .guess{gap:8px}
-  .guess button.pw{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:0 12px;background:var(--panel);color:var(--fg);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:18px;cursor:pointer}
-  .guess .pw span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-family:var(--display);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
-  .guess .pw small{font-family:var(--body);font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted)}
-  .guess .pw:hover:not(:disabled){background:var(--panel2)}
-  .guess .pw:disabled{opacity:.35;cursor:default}
-  .guess .pw.nudge small{color:inherit}
-  .powers,.clue{display:none!important}
+  #app>section{gap:12px!important}
+  .stage{max-width:640px;width:100%;margin-inline:auto}
+  .clue,.hint{display:none!important}
   .fclue:not([hidden]){display:block;position:absolute;left:0;right:0;top:20px;z-index:4;background:rgba(20,15,46,.9);border-bottom:3px solid var(--gold);padding:8px 12px;font-size:16px;color:var(--fg);pointer-events:none}
   .fclue b{font-family:var(--display);font-size:9px;font-weight:400;color:var(--gold);margin-right:8px}
   .fclue .pat{display:inline;margin-left:10px;font-family:var(--display);font-size:12px;letter-spacing:.14em;color:var(--gold)}
