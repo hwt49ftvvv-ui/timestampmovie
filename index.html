@@ -194,6 +194,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @keyframes nudge2{50%{background:var(--gold);color:var(--ink)}}
 .powers .ghost.nudge small{color:inherit}
 .hint{font-family:var(--display);font-size:9px;line-height:1.6;color:var(--gold);text-align:center;letter-spacing:.04em}
+/* Laptops and desktops: Clue and Skip live in the guess row (always on screen), and the clue shows on the frame. */
+.guess .pw span{display:none}
+.fclue{display:none}
+@media (pointer:fine){
+  .guess{gap:8px}
+  .guess button.pw{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:0 12px;background:var(--panel);color:var(--fg);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:18px;cursor:pointer}
+  .guess .pw span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-family:var(--display);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+  .guess .pw small{font-family:var(--body);font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted)}
+  .guess .pw:hover:not(:disabled){background:var(--panel2)}
+  .guess .pw:disabled{opacity:.35;cursor:default}
+  .guess .pw.nudge small{color:inherit}
+  .powers,.clue{display:none!important}
+  .fclue:not([hidden]){display:block;position:absolute;left:0;right:0;top:20px;z-index:4;background:rgba(20,15,46,.9);border-bottom:3px solid var(--gold);padding:8px 12px;font-size:16px;color:var(--fg);pointer-events:none}
+  .fclue b{font-family:var(--display);font-size:9px;font-weight:400;color:var(--gold);margin-right:8px}
+  .fclue .pat{display:inline;margin-left:10px;font-family:var(--display);font-size:12px;letter-spacing:.14em;color:var(--gold)}
+  .fclue .pn{display:inline;margin-left:8px;font-size:13px;color:var(--muted)}
+}
 /* Phones with the keyboard open: 💡 and ⏭ sit in the guess row so they're always in reach. */
 body.kb .guess{gap:6px}
 body.kb .guess .pw{display:block;flex:0 0 auto;width:44px;background:var(--panel);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:18px;padding:0}
@@ -519,13 +536,13 @@ function round(){
   app.innerHTML=`<section style="display:flex;flex-direction:column;gap:16px">
     <div class="roundhead"><span>Film <strong>${S.i+1}</strong> of ${POOL.length}</span><span id="rh">Frame 1 of 3</span></div>
     <div class="reel">${sc.map((s,k)=>`<button class="tc" data-k="${k}" type="button" disabled>${s.t}<small><span class="mult m${String(TIERS[k]).replace(".","")}">×${TIERS[k]}</span></small></button>`).join("")}</div>
-    <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
+    <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="fclue" id="fclue" hidden></div><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
     <div class="timer"><i id="bar"></i><span class="mark" style="left:33.33%"></span><span class="mark" style="left:66.66%"></span></div>
     <div class="timerrow"><span>Time <b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
     <form class="guess" id="gform" autocomplete="off">
       <input id="guess" placeholder="Get ready…" disabled aria-label="Film title">
-      <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled>💡</button>
-      <button class="pw" id="skip2" type="button" aria-label="Skip, costs a life" disabled>⏭</button>
+      <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled>💡<span>Clue<small>½ pts</small></span></button>
+      <button class="pw" id="skip2" type="button" aria-label="Skip, costs a life" disabled>⏭<span>Skip<small>−1 life</small></span></button>
       <button class="go" id="go" disabled>Guess</button>
       <ul class="sugg" id="sugg" hidden></ul>
     </form>
@@ -607,6 +624,7 @@ function useClue(){
   if(S.phase!=="guess"||S.clueOn||(!S.ghost&&S.clues<1))return;
   if(!S.ghost){S.clues--;track("clue")}S.clueOn=true;SFX.click();nudge(false);
   const el=$("#clue");el.hidden=false;el.innerHTML=`<b>CLUE</b>${clueText(film())}`;
+  const fc=$("#fclue");if(fc){fc.hidden=false;fc.innerHTML=`<b>CLUE</b>${clueText(film())}`}
   renderPowers(true);
 }
 
