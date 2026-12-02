@@ -184,9 +184,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .xb.x1{background:#eadbb4;color:#5b4a3a}
 .xb.x0{background:var(--panel2);color:var(--muted)}
 .xb.drop{animation:flash .5s steps(4)}
-.powers{display:flex;gap:10px;flex-wrap:wrap}
+.powers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.powers .ghost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 6px;font-size:11px;line-height:1.2;text-align:center}
 .powers .ghost:disabled{opacity:.4;cursor:default}
-.powers .ghost small{color:var(--muted);font-size:8px;margin-left:6px}
+.powers .ghost small{color:var(--muted);font-size:8px;margin:0}
+/* Nudge: when you're stuck (frame 2 or a wrong guess) the Clue button pulses and a hint appears. */
+.powers .ghost.nudge,.guess .pw.nudge{animation:nudge2 .9s steps(2) infinite;border-color:var(--gold)}
+@keyframes nudge2{50%{background:var(--gold);color:var(--ink)}}
+.powers .ghost.nudge small{color:inherit}
+.hint{font-family:var(--display);font-size:9px;line-height:1.6;color:var(--gold);text-align:center;letter-spacing:.04em}
+/* Phones with the keyboard open: 💡 and ⏭ sit in the guess row so they're always in reach. */
+body.kb .guess{gap:6px}
+body.kb .guess .pw{display:block;flex:0 0 auto;width:44px;background:var(--panel);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:18px;padding:0}
+body.kb .guess .pw:disabled{opacity:.35}
+body.kb .guess .go{padding:0 10px;font-size:10px}
 .clue{background:var(--ink);border:3px dashed var(--gold);padding:10px 14px;font-size:17px;color:var(--fg)}
 .clue b{font-family:var(--display);font-size:9px;font-weight:400;color:var(--gold);margin-right:8px}
 .clue .pat{display:block;margin-top:8px;font-family:var(--display);font-size:clamp(12px,3.6vw,18px);letter-spacing:.18em;color:var(--gold);word-break:break-word}
@@ -335,7 +346,7 @@ const tierAt = left => TIERS[Math.min(TIERS.length-1, Math.floor((ROUND_SECONDS-
 const CLUE_MULT = 0.5;            // using the clue halves that film's points
 const CLUES = 1, SKIPS = 1;       // per run
 // Clue shown for each film: year and lead (voice cast for animation).
-const STARS = {"Jaws":"Roy Scheider","Back to the Future":"Michael J. Fox","The Matrix":"Keanu Reeves","Titanic":"Leonardo DiCaprio","Star Wars":"Mark Hamill","Toy Story":"~Tom Hanks","The Lion King":"~Matthew Broderick","Forrest Gump":"Tom Hanks","Home Alone":"Macaulay Culkin","Pulp Fiction":"John Travolta","Raiders of the Lost Ark":"Harrison Ford","The Shining":"Jack Nicholson","The Godfather":"Marlon Brando","Gladiator":"Russell Crowe","Finding Nemo":"~Albert Brooks","Ghostbusters":"Bill Murray","Shrek":"~Mike Myers","The Shawshank Redemption":"Tim Robbins","Top Gun":"Tom Cruise","Men in Black":"Will Smith","Interstellar":"Matthew McConaughey","Mean Girls":"Lindsay Lohan","Frozen":"~Kristen Bell","Rocky":"Sylvester Stallone","Up":"~Ed Asner","Aladdin":"~Robin Williams","Fight Club":"Brad Pitt","Grease":"John Travolta","The Truman Show":"Jim Carrey","Mrs. Doubtfire":"Robin Williams","Iron Man":"Robert Downey Jr.","Avatar":"Sam Worthington","Spider-Man":"Tobey Maguire","The Sixth Sense":"Bruce Willis","Kill Bill: Vol. 1":"Uma Thurman","The Devil Wears Prada":"Meryl Streep","The Incredibles":"~Craig T. Nelson","Monsters, Inc.":"~John Goodman","Alien":"Sigourney Weaver","Goodfellas":"Ray Liotta","Pretty Woman":"Julia Roberts","The Avengers":"Robert Downey Jr.","Saving Private Ryan":"Tom Hanks","Ratatouille":"~Patton Oswalt","The Breakfast Club":"Molly Ringwald","Joker":"Joaquin Phoenix","Barbie":"Margot Robbie","Clueless":"Alicia Silverstone"};
+const STARS = {"Jaws":"Roy Scheider","Back to the Future":"Michael J. Fox","The Matrix":"Keanu Reeves","Titanic":"Leonardo DiCaprio","Star Wars":"Mark Hamill","Toy Story":"~Tom Hanks","The Lion King":"~Matthew Broderick","Forrest Gump":"Tom Hanks","Home Alone":"Macaulay Culkin","Pulp Fiction":"John Travolta","Raiders of the Lost Ark":"Harrison Ford","The Shining":"Jack Nicholson","The Godfather":"Marlon Brando","Gladiator":"Russell Crowe","Finding Nemo":"~Albert Brooks","Ghostbusters":"Bill Murray","Shrek":"~Mike Myers","The Shawshank Redemption":"Tim Robbins","Top Gun":"Tom Cruise","Men in Black":"Will Smith","Interstellar":"Matthew McConaughey","Mean Girls":"Lindsay Lohan","Frozen":"~Kristen Bell","Rocky":"Sylvester Stallone","Up":"~Ed Asner","Aladdin":"~Robin Williams","Fight Club":"Brad Pitt","Grease":"John Travolta","The Truman Show":"Jim Carrey","Mrs. Doubtfire":"Robin Williams","Iron Man":"Robert Downey Jr.","Avatar":"Sam Worthington","Spider-Man":"Tobey Maguire","The Sixth Sense":"Bruce Willis","Kill Bill: Vol. 1":"Uma Thurman","The Devil Wears Prada":"Meryl Streep","The Incredibles":"~Craig T. Nelson","Monsters, Inc.":"~John Goodman","Alien":"Sigourney Weaver","Goodfellas":"Ray Liotta","Pretty Woman":"Julia Roberts","The Avengers":"Robert Downey Jr.","Saving Private Ryan":"Tom Hanks","Ratatouille":"~Patton Oswalt","The Breakfast Club":"Molly Ringwald","Joker":"Joaquin Phoenix","Barbie":"Margot Robbie","Clueless":"Alicia Silverstone","The Wolf of Wall Street":"Leonardo DiCaprio","The Silence of the Lambs":"Jodie Foster","Legally Blonde":"Reese Witherspoon","WALL-E":"~Ben Burtt","Jurassic World":"Chris Pratt","The Lord of the Rings: The Fellowship of the Ring":"Elijah Wood","Despicable Me":"~Steve Carell","Jumanji":"Robin Williams","Ghost":"Patrick Swayze","Ace Ventura: Pet Detective":"Jim Carrey"};
 const titlePattern = t => t.replace(/[A-Za-z]+/g,w=>w[0]+"_".repeat(w.length-1));   // "The Lion King" -> "T__ L___ K___"
 const clueText = f => { const st=STARS[f.title]||""; const n=f.title.split(/\s+/).length;
   return `${f.year}${st?(st[0]==="~"?" · animated, voiced by "+st.slice(1):" · starring "+st):""}<span class="pat">${titlePattern(f.title)}</span><span class="pn">${n} word${n>1?"s":""}</span>`; };
@@ -391,11 +402,21 @@ const FILMS = [
   {title:"The Breakfast Club",year:1985,batch:4,scenes:[{t:"00:27:32",x:1.5,img:"frames/breakfast_00-27-32.jpg"},{t:"00:38:24",x:1,img:"frames/breakfast_00-38-24.jpg"},{t:"00:43:49",x:2,img:"frames/breakfast_00-43-49.jpg"}]},
   {title:"Joker",year:2019,batch:4,scenes:[{t:"00:14:08",x:1.5,img:"frames/joker_00-14-08.jpg"},{t:"00:41:25",x:2,img:"frames/joker_00-41-25.jpg"},{t:"01:42:49",x:1,img:"frames/joker_01-42-49.jpg"}]},
   {title:"Barbie",year:2023,batch:4,scenes:[{t:"00:26:00",x:1,img:"frames/barbie_00-26-00.jpg"},{t:"00:32:23",x:2,img:"frames/barbie_00-32-23.jpg"},{t:"00:45:10",x:1.5,img:"frames/barbie_00-45-10.jpg"}]},
-  {title:"Clueless",year:1995,batch:4,scenes:[{t:"00:22:10",x:1,img:"frames/clueless_00-22-10.jpg"},{t:"00:27:37",x:1.5,img:"frames/clueless_00-27-37.jpg"},{t:"01:11:10",x:2,img:"frames/clueless_01-11-10.jpg"}]}
+  {title:"Clueless",year:1995,batch:4,scenes:[{t:"00:22:10",x:1,img:"frames/clueless_00-22-10.jpg"},{t:"00:27:37",x:1.5,img:"frames/clueless_00-27-37.jpg"},{t:"01:11:10",x:2,img:"frames/clueless_01-11-10.jpg"}]},
+  {title:"The Wolf of Wall Street",year:2013,batch:5,scenes:[{t:"00:10:48",x:1.5,img:"frames/wolf_00-10-48.jpg"},{t:"01:11:14",x:2,img:"frames/wolf_01-11-14.jpg"},{t:"02:11:40",x:1,img:"frames/wolf_02-11-40.jpg"}]},
+  {title:"The Silence of the Lambs",year:1991,batch:5,scenes:[{t:"00:13:47",x:1.5,img:"frames/lambs_00-13-47.jpg"},{t:"00:20:26",x:2,img:"frames/lambs_00-20-26.jpg"},{t:"01:00:21",x:1,img:"frames/lambs_01-00-21.jpg"}]},
+  {title:"Legally Blonde",year:2001,batch:5,scenes:[{t:"00:16:31",x:2,img:"frames/legallyblonde_00-16-31.jpg"},{t:"00:21:53",x:1,img:"frames/legallyblonde_00-21-53.jpg"},{t:"01:10:16",x:1.5,img:"frames/legallyblonde_01-10-16.jpg"}]},
+  {title:"WALL-E",year:2008,batch:5,scenes:[{t:"00:16:59",x:2,img:"frames/walle_00-16-59.jpg"},{t:"00:22:30",x:1,img:"frames/walle_00-22-30.jpg"},{t:"01:17:47",x:1.5,img:"frames/walle_01-17-47.jpg"}]},
+  {title:"Jurassic World",year:2015,batch:5,scenes:[{t:"00:35:21",x:2,img:"frames/jurassicworld_00-35-21.jpg"},{t:"00:56:16",x:1.5,img:"frames/jurassicworld_00-56-16.jpg"},{t:"01:45:03",x:1,img:"frames/jurassicworld_01-45-03.jpg"}]},
+  {title:"The Lord of the Rings: The Fellowship of the Ring",year:2001,batch:5,scenes:[{t:"00:13:42",x:1,img:"frames/fellowship_00-13-42.jpg"},{t:"00:52:03",x:2,img:"frames/fellowship_00-52-03.jpg"},{t:"01:04:50",x:1.5,img:"frames/fellowship_01-04-50.jpg"}]},
+  {title:"Despicable Me",year:2010,batch:5,scenes:[{t:"00:16:17",x:2,img:"frames/despicable_00-16-17.jpg"},{t:"00:32:12",x:1.5,img:"frames/despicable_00-32-12.jpg"},{t:"00:58:42",x:1,img:"frames/despicable_00-58-42.jpg"}]},
+  {title:"Jumanji",year:1995,batch:5,scenes:[{t:"00:17:54",x:2,img:"frames/jumanji_00-17-54.jpg"},{t:"00:41:13",x:1.5,img:"frames/jumanji_00-41-13.jpg"},{t:"00:58:43",x:1,img:"frames/jumanji_00-58-43.jpg"}]},
+  {title:"Ghost",year:1990,batch:5,scenes:[{t:"00:28:52",x:1,img:"frames/ghost_00-28-52.jpg"},{t:"00:35:58",x:2,img:"frames/ghost_00-35-58.jpg"},{t:"01:18:30",x:1.5,img:"frames/ghost_01-18-30.jpg"}]},
+  {title:"Ace Ventura: Pet Detective",year:1994,batch:5,scenes:[{t:"00:05:10",x:2,img:"frames/ace_00-05-10.jpg"},{t:"00:34:05",x:1,img:"frames/ace_00-34-05.jpg"},{t:"00:48:30",x:1.5,img:"frames/ace_00-48-30.jpg"}]}
 ];
 // Which films the daily run uses. While testing, set to a batch number to play only that batch; null mixes every film.
-// Film sets by day: #149 (1 Dec) plays test 3; from #150 (2 Dec, from midnight UK) it's test 4.
-const TEST_BATCH = DAY>=150 ? 4 : 3;
+// Film sets by day (each switches at midnight UK): #149 (1 Dec) test 3 · #150 (2 Dec) test 4 · #151 (3 Dec) test 5, 10 films.
+const TEST_BATCH = DAY>=151 ? 5 : DAY>=150 ? 4 : 3;
 const POOL = TEST_BATCH ? FILMS.filter(f=>f.batch===TEST_BATCH) : FILMS;
 
 // Other names people type for a title; searched as well as the title itself.
@@ -417,7 +438,11 @@ const ALIASES = {
   "Harry Potter and the Sorcerer's Stone":["Harry Potter and the Philosopher's Stone"],
   "The Avengers":["Avengers Assemble","Marvel's The Avengers"],
   "Monsters, Inc.":["Monsters Inc"],
-  "Saving Private Ryan":["Private Ryan"]
+  "Saving Private Ryan":["Private Ryan"],
+  "The Lord of the Rings: The Fellowship of the Ring":["Lord of the Rings","LOTR","Fellowship of the Ring"],
+  "Ace Ventura: Pet Detective":["Ace Ventura"],
+  "WALL-E":["Wall E","Walle"],
+  "The Wolf of Wall Street":["Wolf of Wall Street"]
 };
 
 // Extra titles so the guess box isn't a giveaway.
@@ -495,6 +520,7 @@ function round(){
       <ul class="sugg" id="sugg" hidden></ul>
     </form>
     <div class="clue" id="clue" hidden></div>
+    <div class="hint" id="hint" hidden>Stuck? Tap 💡 Clue for the year, star &amp; letters</div>
     <div class="powers"><button class="ghost" id="cluebtn" type="button" disabled></button><button class="ghost" id="skip" type="button" disabled></button></div>
     <div id="verdict"></div>
   </section>`;
@@ -543,6 +569,7 @@ function jumpTo(k){
   S.t0=Math.min(S.t0,performance.now()-k*TIER_SECONDS*1000);SFX.swap();
 }
 function showStage(k){
+  if(k>=1)setTimeout(()=>nudge(true),0);
   S.stage=k;const s=S.sc[k];S.pick=s.t;
   getImg(s.img).then(el=>{if(S.stage!==k)return;$("#img").innerHTML=`<div class="burn">${s.t}</div>`;$("#img").prepend(el.cloneNode())});
   app.querySelectorAll(".tc").forEach(b=>{const j=+b.dataset.k;b.classList.toggle("chosen",j===k);b.classList.toggle("spent",j<k);const ahead=j>k&&S.phase==="guess";b.classList.toggle("ahead",ahead);b.classList.toggle("nextup",ahead&&j===k+1);b.disabled=!ahead;b.title=ahead?`Jump to this frame now (×${TIERS[j]})`:""});
@@ -553,15 +580,22 @@ function showStage(k){
 // One clue and one skip per run (unlimited when playing for fun).
 function renderPowers(active){
   const c=$("#cluebtn"),k=$("#skip");if(!c)return;
-  c.innerHTML=S.ghost?"💡 Clue":`💡 Clue · ½ pts<small>${S.clues} left</small>`;
-  k.innerHTML=S.ghost?"⏭ Skip":`⏭ Skip · −1 life<small>${S.skips} left</small>`;
+  c.innerHTML=S.ghost?"<span>💡 Clue</span><small>free for fun</small>":`<span>💡 Clue</span><small>½ pts · ${S.clues} left</small>`;
+  k.innerHTML=S.ghost?"<span>⏭ Skip</span><small>free for fun</small>":`<span>⏭ Skip</span><small>−1 life · ${S.skips} left</small>`;
   c.disabled=!active||S.clueOn||(!S.ghost&&S.clues<1);
   k.disabled=!active||(!S.ghost&&S.skips<1);
+  if(c.disabled)nudge(false);
   const c2=$("#clue2"),k2=$("#skip2");if(c2){c2.disabled=c.disabled;k2.disabled=k.disabled;c2.title=S.ghost?"Clue":`Clue · ½ pts · ${S.clues} left`;k2.title=S.ghost?"Skip":`Skip · −1 life · ${S.skips} left`}
+}
+// Pulse the Clue button (and show the hint) when the player looks stuck.
+function nudge(on){
+  const can=on&&S&&S.phase==="guess"&&!S.clueOn&&(S.ghost||S.clues>0);
+  ["#cluebtn","#clue2"].forEach(id=>{const b=$(id);if(b)b.classList.toggle("nudge",!!can)});
+  const h=$("#hint");if(h)h.hidden=!can;
 }
 function useClue(){
   if(S.phase!=="guess"||S.clueOn||(!S.ghost&&S.clues<1))return;
-  if(!S.ghost)S.clues--;S.clueOn=true;SFX.click();
+  if(!S.ghost)S.clues--;S.clueOn=true;SFX.click();nudge(false);
   const el=$("#clue");el.hidden=false;el.innerHTML=`<b>CLUE</b>${clueText(film())}`;
   renderPowers(true);
 }
@@ -622,6 +656,7 @@ function wireGuess(){
   };
   inp.oninput=()=>{on=0;draw()};
   // On phones the keyboard covers half the screen: once it opens, scroll so the frame sits at the top, above the guess box.
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==inp)document.body.classList.remove("kb")},150));
   // Phones: open the keyboard ourselves with preventScroll, so Safari doesn't scroll the page when you tap the box.
   // (The page already sits so the box is above the keyboard.) Taps while it's focused behave normally.
   inp.addEventListener("touchend",e=>{
@@ -630,6 +665,7 @@ function wireGuess(){
     const rl=$(".reel"),y=rl?Math.max(0,Math.round(rl.getBoundingClientRect().top+window.scrollY-8)):window.scrollY;
     setScroll(y);
     inp.focus({preventScroll:true});
+    document.body.classList.add("kb");
     setScroll(y);
   },{passive:false});
   inp.onkeydown=e=>{
@@ -669,6 +705,7 @@ function submit(title){
   $("#frame").classList.remove("shake");void $("#frame").offsetWidth;$("#frame").classList.add("shake");
   SFX.wrong();if(!S.ghost)SFX.life();
   if(!S.ghost&&S.lives<=0)return finishRound(false,title,left,false);
+  nudge(true);
   const inp=$("#guess");inp.value="";$("#sugg").hidden=true;$("#go").disabled=true;if(!TOUCH)inp.focus();
   $("#verdict").innerHTML=`<div class="verdict no flash"><div><div class="t">Not ${title}.</div><div class="s">${S.ghost?"Just for fun · keep guessing":`−1 life · ${S.lives} ${S.lives===1?"life":"lives"} left · keep guessing`}</div></div></div>`;
   const t=$("#ftoast");if(t){t.textContent=`Not ${title} · ${S.ghost?"keep guessing":"−1 life"}`;t.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(()=>t.classList.remove("show"),1800)}
