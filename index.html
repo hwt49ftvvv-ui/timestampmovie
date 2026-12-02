@@ -258,6 +258,9 @@ body.kb .guess .go{padding:0 10px;font-size:10px}
 .share a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 .share{white-space:pre;font-family:var(--body);font-size:16px;background:var(--ink);border:3px solid var(--panel2);padding:12px 14px;overflow-x:auto;user-select:all}
 .next{font-size:15px;color:var(--muted)}
+.funcard{display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--panel);border:3px dashed var(--gold);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.funcard b{font-family:var(--display);font-size:12px;font-weight:400;color:var(--gold);line-height:1.5}
+.funcard p{margin:0;font-size:16px}
 .next b{font-family:var(--display);font-size:11px;font-weight:400;color:var(--gold);font-variant-numeric:tabular-nums}
 footer{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;border-top:3px dashed var(--panel2);padding-top:12px}
 footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:0}
@@ -730,19 +733,19 @@ function finishRound(ok,guess,left,timeout,skipped){
   const over=died||last, more=died&&!last;
   const sub=S.ghost?(ok?`Solved in ${used.toFixed(1)}s · just for fun`:"Just for fun")
     :ok?`Solved in ${used.toFixed(1)}s on frame ${S.stage+1} · ×${tx}${S.clueOn?" · clue ½":""}${sm>1?` · 🔥 ×${sm} streak`:""}`
-    :died?"Out of lives. Your score is locked in.":`${S.lives} ${S.lives===1?"life":"lives"} left`;
+    :died?(last?"Out of lives. Your score is locked in.":`Out of lives, so your score is locked in. But you can still play the other ${POOL.length-1-S.i} films just for fun!`):`${S.lives} ${S.lives===1?"life":"lives"} left`;
   const v=$("#verdict");
   v.innerHTML=`<div class="verdict ${ok?"ok":"no"} ${ok?"":"flash"}">
     <div><div class="t">${msg}</div><div class="s">${sub}</div></div>
     <div class="vbtns"><span class="pts">${S.ghost?"":ok?"+"+fmt(pts):(skipped||timeout)?"−1 life":""}</span>
-    ${more?`<button class="ghost" id="fun" type="button">Keep playing for fun</button>`:""}
-    <button class="cta" id="next" type="button">${over?"See results":"Next film"}</button></div></div>`;
+    ${more?`<button class="cta" id="fun" type="button">🍿 Keep playing · ${POOL.length-1-S.i} left</button>`:""}
+    <button class="${more?"ghost":"cta"}" id="next" type="button">${over?"See results":"Next film"}</button></div></div>`;
   if(!ok){if(skipped||timeout){$("#frame").classList.add("shake");SFX.wrong();if(!S.ghost)SFX.life()}}else{sparkle();SFX.correct();if(sm>1)setTimeout(()=>SFX.streak(),550)}
   // Close the keyboard, hide the guess area and bring the result + "Next film" into view.
   if(document.activeElement)document.activeElement.blur();
   document.body.classList.remove("typing");
   const sec=$("#app>section");if(sec)sec.classList.add("over");
-  const n=$("#next");n.focus({preventScroll:true});
+  const n=$("#next");(more?$("#fun"):n).focus({preventScroll:true});
   if(TOUCH){
     // Phones: once the keyboard has gone, show the whole screen from the top, unless that would push "Next film" off the bottom.
     const settle=()=>{if(!S||S.phase!=="done")return;const vh=innerHeight,bottom=v.getBoundingClientRect().bottom+window.scrollY;setScroll(Math.max(0,Math.round(bottom-(vh-16))))};
@@ -803,6 +806,7 @@ function results(r){
   app.innerHTML=`<section class="end">
     <div class="kicker">THE END · Timestamp #${r.day} · Top ${r.top}% today</div>
     <div class="big">${fmt(r.score)}<small>PTS</small></div>
+    ${r.diedAt!=null&&!r.fun&&r.diedAt<POOL.length-1?`<div class="funcard"><b>🍿 Not finished yet!</b><p>You ran out of lives on film ${r.diedAt+1}, but there ${POOL.length-1-r.diedAt===1?"is 1 more film":`are ${POOL.length-1-r.diedAt} more films`} in today's Timestamp. Play ${POOL.length-1-r.diedAt===1?"it":"them"} just for fun: no points, no lives, your score stays the same.</p><button class="cta" id="fun" type="button">Keep playing for fun</button></div>`:""}
     <div class="stats">
       <div class="stat"><b>${r.solved}</b><span>Film run</span></div>
       <div class="stat"><b>${r.best||0}</b><span>Best streak</span></div>
@@ -813,7 +817,7 @@ function results(r){
     <div class="log">${r.log.map(e=>`<div><i class="dot" style="background:${color(e)}"></i><span>${e.title} <span class="m">${e.year}</span></span><span class="m t">${e.pick}</span><span class="m">${e.ok?"+"+fmt(e.pts)+" · "+e.secs+"s"+((e.tries||1)>1?" · frame "+e.tries:""):"missed"}</span></div>`).join("")}</div>
     <div class="share" id="share">${shareText(r).replace(SHARE_URL,`<a href="${SHARE_URL}" target="_blank" rel="noopener">${SHARE_URL}</a>`)}</div>
     ${r.fun?`<div class="next">Just for fun after the credits: ${r.fun.solved} of ${r.fun.played} more films named.</div>`:""}
-    <div class="actions"><button class="cta" id="copy" type="button">Share your Timestamp</button>${r.diedAt!=null&&!r.fun&&r.diedAt<POOL.length-1?`<button class="ghost" id="fun" type="button">Keep playing for fun</button>`:""}<span class="next" id="cd"></span></div>
+    <div class="actions"><button class="cta" id="copy" type="button">Share your Timestamp</button><span class="next" id="cd"></span></div>
   </section>`;
   if($("#fun"))$("#fun").onclick=()=>playForFun(r);
   $("#copy").onclick=async()=>{
