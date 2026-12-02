@@ -8,6 +8,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#140f2e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23140f2e'/%3E%3Crect x='2' y='4' width='12' height='9' fill='%23ffd04a'/%3E%3Crect x='3' y='5' width='10' height='7' fill='%23c42c48'/%3E%3Crect x='2' y='2' width='12' height='2' fill='%23fff4dc'/%3E%3Crect x='3' y='2' width='2' height='2' fill='%23140f2e'/%3E%3Crect x='7' y='2' width='2' height='2' fill='%23140f2e'/%3E%3Crect x='11' y='2' width='2' height='2' fill='%23140f2e'/%3E%3C/svg%3E">
+<script data-goatcounter="https://timestampmovie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Timestamp</title>
@@ -497,7 +498,7 @@ function intro(){
     </div>
   </section>`;
   preloadFilm(0);
-  $("#start").onclick=()=>{SFX.unlock();SFX.start();newRun();round()};
+  $("#start").onclick=()=>{SFX.unlock();SFX.start();track("start");newRun();round()};
 }
 
 // Each film plays its three frames in order: hardest (×2), then medium (×1.5), then easiest (×1), switching every 10 seconds.
@@ -595,7 +596,7 @@ function nudge(on){
 }
 function useClue(){
   if(S.phase!=="guess"||S.clueOn||(!S.ghost&&S.clues<1))return;
-  if(!S.ghost)S.clues--;S.clueOn=true;SFX.click();nudge(false);
+  if(!S.ghost){S.clues--;track("clue")}S.clueOn=true;SFX.click();nudge(false);
   const el=$("#clue");el.hidden=false;el.innerHTML=`<b>CLUE</b>${clueText(film())}`;
   renderPowers(true);
 }
@@ -675,7 +676,7 @@ function wireGuess(){
   };
   ul.onmousedown=e=>{const li=e.target.closest("li");if(li){e.preventDefault();submit(hits[+li.dataset.k].t)}};
   $("#gform").onsubmit=e=>{e.preventDefault();if(hits[on])submit(hits[on].t)};
-  $("#skip").onclick=()=>{if(S.phase!=="guess"||(!S.ghost&&S.skips<1))return;if(!S.ghost)S.skips--;finishRound(false,"(skipped)",0,false,true)};
+  $("#skip").onclick=()=>{if(S.phase!=="guess"||(!S.ghost&&S.skips<1))return;if(!S.ghost){S.skips--;track("skip")}finishRound(false,"(skipped)",0,false,true)};
   $("#cluebtn").onclick=useClue;
 }
 
@@ -749,7 +750,7 @@ function finishRound(ok,guess,left,timeout,skipped){
     if(window.visualViewport){const once=()=>{visualViewport.removeEventListener("resize",once);settle();setTimeout(settle,250)};visualViewport.addEventListener("resize",once);setTimeout(()=>visualViewport.removeEventListener("resize",once),1500)}
   }else requestAnimationFrame(()=>{const b=v.getBoundingClientRect(),vh=innerHeight;if(b.bottom>vh-8||b.top<0)window.scrollBy({top:b.bottom-vh+16,behavior:"smooth"})});
   n.onclick=()=>{SFX.click();if(over)end();else{S.i++;round()}};
-  if(more)$("#fun").onclick=()=>{SFX.click();S.ghost=true;S.i++;renderHud();round()};
+  if(more)$("#fun").onclick=()=>{SFX.click();track("play-for-fun");S.ghost=true;S.i++;renderHud();round()};
 }
 
 // A little burst of pixel stars over the screen when you get one right.
@@ -768,10 +769,14 @@ function emoji(e){if(!e.ok)return"🟥";const t=e.tries||1;return t===1?"🟩":t
 function topPct(score){const z=(score-7000)/5000;const cdf=.5*(1+erf(z/Math.SQRT2));return Math.max(1,Math.min(99,Math.round((1-cdf)*100)))}
 function erf(x){const t=1/(1+.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
 
+// Anonymous game events for the owner's GoatCounter dashboard (only on timestampmovie.com; does nothing elsewhere).
+function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"event/"+name,title:name,event:true})}catch(e){}}
+
 function saveResult(){
   const solved=S.log.filter(e=>e.ok).length;
   const res={day:DAY,score:S.score,solved,log:S.log,top:topPct(S.score),best:S.bestStreak,diedAt:S.lives<=0?S.i:null};
   store.set(KEY,res);
+  track("finish");track(`solved-${solved}-of-${POOL.length}`);track(res.diedAt!=null?"out-of-lives":"finished-all-films");
   const st=store.get("timestamp:stats")||{played:0,streak:0,best:0,last:null};
   if(st.last!==DAY){st.played++;st.streak=st.last===DAY-1?st.streak+1:1;st.last=DAY;st.best=Math.max(st.best,S.score);store.set("timestamp:stats",st)}
   return res;
@@ -783,7 +788,7 @@ function end(){
   results(res);
 }
 // After running out of lives: play the rest of today's films with no points.
-function playForFun(r){SFX.unlock();SFX.click();newRun();Object.assign(S,{ghost:true,i:r.diedAt+1,score:r.score,lives:0,saved:r});round()}
+function playForFun(r){SFX.unlock();SFX.click();track("play-for-fun");newRun();Object.assign(S,{ghost:true,i:r.diedAt+1,score:r.score,lives:0,saved:r});round()}
 
 // Where friends go to play. The page can't reliably read its own address inside the viewer, so it's set here.
 const SHARE_URL = "https://timestampmovie.com";
@@ -813,6 +818,7 @@ function results(r){
   if($("#fun"))$("#fun").onclick=()=>playForFun(r);
   $("#copy").onclick=async()=>{
     const b=$("#copy");
+    track("share");
     try{await navigator.clipboard.writeText(shareText(r));b.textContent="Copied"}
     catch(e){const sel=getSelection(),rg=document.createRange();rg.selectNodeContents($("#share"));sel.removeAllRanges();sel.addRange(rg);b.textContent="Selected, press copy"}
     setTimeout(()=>b.textContent="Share your Timestamp",1800);
