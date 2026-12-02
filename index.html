@@ -233,6 +233,12 @@ body.kb .guess .go{padding:0 10px;font-size:10px}
 .verdict .pts{font-family:var(--display);font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
 .vbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .vbtns .cta{font-size:11px;padding:11px 14px}
+/* Out of lives: two equal choices side by side. */
+.verdict:has(.choice){flex-direction:column;align-items:stretch}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.choice .cta{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;padding:12px 8px;text-align:center}
+.choice .cta small{font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;opacity:.85}
+.cta.alt{background:var(--teal);box-shadow:inset -3px -4px 0 #2aa893,inset 3px 3px 0 #b6f7ec,4px 4px 0 var(--ink)}
 .flash{animation:flash .5s steps(4)}
 @keyframes flash{0%{background:#5a1d3c}100%{background:var(--panel)}}
 .shake{animation:shake .35s steps(4)}
@@ -737,9 +743,9 @@ function finishRound(ok,guess,left,timeout,skipped){
   const v=$("#verdict");
   v.innerHTML=`<div class="verdict ${ok?"ok":"no"} ${ok?"":"flash"}">
     <div><div class="t">${msg}</div><div class="s">${sub}</div></div>
-    <div class="vbtns"><span class="pts">${S.ghost?"":ok?"+"+fmt(pts):(skipped||timeout)?"−1 life":""}</span>
-    ${more?`<button class="cta" id="fun" type="button">🍿 Keep playing · ${POOL.length-1-S.i} left</button>`:""}
-    <button class="${more?"ghost":"cta"}" id="next" type="button">${over?"See results":"Next film"}</button></div></div>`;
+    ${more?`<div class="choice"><button class="cta" id="fun" type="button">🍿 Keep playing<small>${POOL.length-1-S.i} films left · for fun</small></button><button class="cta alt" id="next" type="button">🏆 See results<small>your score · share it</small></button></div></div>`
+    :`<div class="vbtns"><span class="pts">${S.ghost?"":ok?"+"+fmt(pts):(skipped||timeout)?"−1 life":""}</span>
+    <button class="cta" id="next" type="button">${over?"See results":"Next film"}</button></div></div>`}`;
   if(!ok){if(skipped||timeout){$("#frame").classList.add("shake");SFX.wrong();if(!S.ghost)SFX.life()}}else{sparkle();SFX.correct();if(sm>1)setTimeout(()=>SFX.streak(),550)}
   // Close the keyboard, hide the guess area and bring the result + "Next film" into view.
   if(document.activeElement)document.activeElement.blur();
