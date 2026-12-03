@@ -14,7 +14,7 @@
 <title>Timestamp</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;800;900&display=swap">
 <style>
 /* Layout: a pixel-art picture palace at night. Marquee up top, the screen with velvet curtains in the middle,
    ticket-stub timecodes above it, guess box below. Deliberately one look (night sky), so a single dark theme. */
@@ -37,7 +37,7 @@
   --amber:var(--gold);  /* kept for the timer code */
   --good:#7ee787; --mid:#ffd04a; --late:#ff9f45; --bad:#ff5d6c;
   --display:"Press Start 2P", ui-monospace, "Courier New", monospace;
-  --body:"Pixelify Sans", ui-rounded, system-ui, sans-serif;
+  --body:"Nunito", ui-rounded, system-ui, sans-serif;
   --mono:var(--display);
 }
 *{box-sizing:border-box}
@@ -82,9 +82,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 
 /* ---------- intro ---------- */
 .intro{display:flex;flex-direction:column;gap:24px;padding-block:6px}
-.kick{font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--teal)}
-.intro h1{font-family:var(--display);font-weight:400;font-size:clamp(22px,6.2vw,44px);line-height:1.35;margin:0;color:var(--fg);text-shadow:4px 4px 0 var(--ink);text-wrap:balance}
+.kick{font-family:var(--body);font-weight:900;font-size:14px;letter-spacing:.12em;color:var(--teal)}
+.intro h1{font-family:var(--display);font-weight:400;font-size:clamp(22px,5.6vw,40px);line-height:1.35;margin:0;color:var(--fg);text-shadow:4px 4px 0 var(--ink);text-wrap:balance}
 .intro h1 em{font-style:normal;color:var(--gold);text-shadow:4px 4px 0 var(--velvet-d)}
+.lede{margin:-8px 0 0;font-size:19px;font-weight:700;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:3px solid var(--ink);box-shadow:inset 0 3px 0 var(--panel2);padding:14px}
+.steps .ico{font-size:28px;line-height:1}
+.steps b{display:block;font-size:17px;font-weight:900;color:var(--gold);line-height:1.25}
+.steps p{margin:4px 0 0;font-size:16px;font-weight:600;line-height:1.4;color:var(--fg)}
+.tcx{font-family:var(--display);font-size:12px;color:var(--ink);background:var(--ticket);padding:2px 5px;white-space:nowrap}
+.cta.playbtn{font-size:16px;padding:18px 26px}
+.more{font-size:15px;color:var(--muted)}
+.more summary{cursor:pointer;font-weight:800;color:var(--fg);text-decoration:underline;text-underline-offset:3px;width:max-content}
+.more ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;line-height:1.4}
+@media (max-width:760px){.steps{grid-template-columns:1fr;gap:6px}.steps li{padding:9px 12px;gap:10px}.steps .ico{font-size:22px}.steps b{font-size:16px}.steps p{font-size:15px;margin-top:2px}.cta.playbtn{align-self:stretch;padding:15px 14px}.lede{font-size:16px}.intro{gap:16px}}
 .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rule{background:var(--panel);border:3px solid var(--ink);box-shadow:inset 0 3px 0 var(--panel2);padding:14px;display:flex;flex-direction:column;gap:8px}
 .rule b{font-family:var(--display);font-size:10px;font-weight:400;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
@@ -99,22 +111,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ghost:hover{background:var(--panel2)}
 
 /* ---------- round ---------- */
-.roundhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--display);font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.roundhead strong{color:var(--gold);font-weight:400}
+.roundhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--body);font-weight:800;font-size:14px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.roundhead strong{color:var(--gold);font-weight:900}
 
 /* ticket-stub timecodes */
+.coach{margin:-4px 0 0;font-size:15px;line-height:1.4;color:var(--fg);background:var(--panel);border:3px solid var(--ink);border-left:6px solid var(--teal);padding:10px 12px}
+.coach b{color:var(--gold)}
+body.typing .coach{display:none}
 .reel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tc{position:relative;background:var(--ticket);color:var(--ink);border:0;padding:26px 6px 38px;font-family:var(--display);font-size:clamp(10px,2.65vw,18px);font-variant-numeric:tabular-nums;letter-spacing:0;
   box-shadow:inset 0 0 0 3px var(--ink),inset 0 -6px 0 3px #f2d79a;
   -webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
           mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
   transition:transform .12s steps(3),background .2s,opacity .3s,filter .3s}
-.tc::before{content:"ADMIT ONE";position:absolute;left:0;right:0;top:9px;font-size:7px;letter-spacing:.14em;color:var(--velvet)}
+.tc::before{content:"COMING UP";position:absolute;left:0;right:0;top:7px;font-family:var(--body);font-weight:900;font-size:11px;letter-spacing:.06em;color:var(--velvet)}
 .tc:hover:not(:disabled){transform:translateY(-4px) rotate(-1deg);background:#fff7de}
 .tc:disabled{cursor:default}
 .tc.chosen{background:var(--gold);transform:translateY(-4px)}
 .tc.chosen::before{color:var(--velvet-d)}
 .tc.dim,.tc.spent{opacity:.4;filter:grayscale(.8)}
+.tc.spent::before{content:"SEEN"}
 .tc.spent{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--velvet)}
 .tc small{position:absolute;left:0;right:0;bottom:9px;display:block;line-height:1}
 .tc .mult{display:inline-block;font-family:var(--display);font-size:clamp(8px,2.1vw,11px);padding:5px 7px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);letter-spacing:.02em}
@@ -126,12 +142,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .tc.auto::before{content:"AUTO-PICKED";color:var(--velvet-d)}
 .tc.alt{background:#e7dcff;opacity:.85}
 .tc:disabled:not(.chosen):not(.spent){opacity:.75}
-.tc.chosen::before{content:"NOW SHOWING"}
+.tc.chosen::before{content:"▶ ON SCREEN"}
 .tc.ahead{cursor:pointer;opacity:1}
 /* The next (easier) frame's ticket pulses so it's clear you can jump to it. */
 .tc.nextup{animation:nudge 1s steps(2) infinite}
 @keyframes nudge{50%{background:var(--gold);transform:translateY(-3px)}}
-.tc.ahead::before{content:"TAP TO JUMP";color:var(--teal-d,#1f8f7c)}
+.tc.ahead::before{content:"TAP: EASIER";color:var(--teal-d,#1f8f7c)}
 .frame.swap .img{animation:swapin .45s steps(5)}
 @keyframes swapin{0%{filter:brightness(2.2)}100%{filter:none}}
 .tc.alt:hover{opacity:1}
@@ -150,7 +166,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .frame.real .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%;will-change:transform}
 .frame.real .img img.settle{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .frame .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.frame .burn{position:absolute;right:10px;bottom:10px;z-index:2;font-family:var(--display);font-size:9px;color:var(--gold);background:var(--ink);padding:5px 6px}
+.frame .burn{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 16px);background:rgba(20,15,46,.9);border:2px solid var(--gold);padding:5px 9px;box-shadow:3px 3px 0 var(--ink)}
+.frame .burn small{font-family:var(--body);font-weight:900;font-size:11px;letter-spacing:.08em;color:var(--teal)}
+.frame .burn b{font-family:var(--display);font-weight:400;font-size:clamp(11px,3vw,16px);color:var(--gold)}
+.frame .burn i{font-family:var(--body);font-style:normal;font-weight:800;font-size:13px;color:var(--fg)}
+@media (max-width:560px){.frame .burn small{display:none}.frame .burn i{font-size:12px}}
+body.typing .frame .burn{padding:3px 6px} body.typing .frame .burn small,body.typing .frame .burn i{display:none}
 /* curtains: two velvet panels that part, in steps, when a frame is revealed */
 .frame .shut{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:10px;color:var(--fg);letter-spacing:.08em;text-transform:uppercase;text-align:center;text-shadow:2px 2px 0 var(--ink);isolation:isolate}
 .frame .shut::before,.frame .shut::after{content:"";position:absolute;top:0;bottom:0;width:51%;z-index:-1;
@@ -175,9 +196,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .timer{position:relative;height:16px;background:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 3px var(--panel2)}
 .timer::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 12px,var(--ink) 12px 15px);pointer-events:none}
 .timer i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:background .3s}
-.timerrow{display:flex;justify-content:space-between;font-family:var(--display);font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.timerrow{display:flex;justify-content:space-between;font-family:var(--body);font-weight:700;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
 .timerrow{align-items:center;gap:8px}
-.timerrow b{color:var(--gold);font-weight:400}
+.timerrow b{color:var(--gold);font-weight:900}
 .timer .mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--fg);z-index:1;opacity:.7}
 .xb{display:inline-block;padding:5px 7px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-family:var(--display);font-size:11px}
 .xb.x2{background:var(--velvet);color:var(--fg)}
@@ -193,7 +214,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .powers .ghost.nudge,.guess .pw.nudge{animation:nudge2 .9s steps(2) infinite;border-color:var(--gold)}
 @keyframes nudge2{50%{background:var(--gold);color:var(--ink)}}
 .powers .ghost.nudge small{color:inherit}
-.hint{font-family:var(--display);font-size:9px;line-height:1.6;color:var(--gold);text-align:center;letter-spacing:.04em}
+.hint{font-family:var(--body);font-weight:800;font-size:15px;line-height:1.4;color:var(--gold);text-align:center;letter-spacing:.04em}
 /* Clue and Skip sit at the LEFT of the guess box, so the whole text box separates them from Guess.
    Laptops/desktops: always shown there with labels; a used clue shows as a strip on the frame. */
 .guess .pw{order:-1}
@@ -300,7 +321,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   .log div{grid-template-columns:14px 1fr auto}
   .log .m.t{display:none}
   .tc{padding:24px 4px 36px}
-  .timerrow{font-size:8px}
+  .timerrow{font-size:14px}
 }
 /* Phones while typing: the keyboard takes half the screen, so strip everything except the frame, clock and
    guess box and size the frame to fit what's left. The page then has no reason to scroll down to the keyboard. */
@@ -527,23 +548,31 @@ function renderHud(){
 function intro(){
   S=null;renderHud();document.body.classList.remove("inround");
   app.innerHTML=`<section class="intro">
-    <div class="kick">TODAY'S TIMESTAMP · #${DAY}</div>
-    <h1>One film. Three frames.<br><em>Name it fast.</em></h1>
-    <button class="cta" id="start" type="button">Start today's run</button>
-    <div class="rules">
-      <div class="rule"><b>Watch</b><p>Each film starts on its hardest frame and gets easier every ${TIER_SECONDS} seconds. Tap a later ticket to jump ahead early.</p></div>
-      <div class="rule"><b>Score</b><p>Points tick down from ${fmt(MAX_PTS)} as the clock runs. Frame 1 doubles them (×2), frame 2 is ×1.5, frame 3 is ×1.</p></div>
-      <div class="rule"><b>Guess</b><p>Wrong guesses cost a life, but the clock keeps running, so you can guess again.</p></div>
-      <div class="rule"><b>Clue &amp; skip</b><p>One clue per run (year, star and the title's letters, half points). One skip per run (costs a life).</p></div>
-      <div class="rule"><b>Streak</b><p>Solve films in a row with no wrong guesses: ×1.2, ×1.5, then ×2. A miss resets it.</p></div>
-      <div class="rule"><b>Survive</b><p>${LIVES} lives. Wrong guesses, timeouts and skips cost one. Out? Keep playing for fun.</p></div>
-    </div>
+    <div class="kick">DAILY MOVIE GAME · #${DAY}</div>
+    <h1>Name the film from <em>one frame.</em></h1>
+    <p class="lede">${POOL.length} new films every day. Free.</p>
+    <ol class="steps">
+      <li><span class="ico">🎞️</span><div><b>You see a frame from a film</b><p>Plus the exact moment it's from, like <span class="tcx">01:18:30</span> = 1 hour 18 min into the film.</p></div></li>
+      <li><span class="ico">⏱️</span><div><b>It gets easier every 10 seconds</b><p>3 frames, hardest first. Guess early for more points.</p></div></li>
+      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>You have 3 lives, one clue and one skip.</p></div></li>
+    </ol>
+    <button class="cta playbtn" id="start" type="button">▶ Play today's ${POOL.length} films</button>
+    <details class="more"><summary>Scoring details</summary>
+      <ul>
+        <li>Points count down from ${fmt(MAX_PTS)} while the clock runs. Frame 1 scores ×2, frame 2 ×1.5, frame 3 ×1.</li>
+        <li>Wrong guesses, timeouts and skips cost a life. The clock keeps running, so you can guess again.</li>
+        <li>Clue: shows the year, the star and the title's letters, for half points.</li>
+        <li>Streak: films in a row with no wrong guesses earn ×1.2, ×1.5, then ×2.</li>
+        <li>Out of lives? Keep playing for fun.</li>
+      </ul>
+    </details>
   </section>`;
   preloadFilm(0);
   $("#start").onclick=()=>{SFX.unlock();SFX.start();track("start");newRun();round()};
 }
 
 // Each film plays its three frames in order: hardest (×2), then medium (×1.5), then easiest (×1), switching every 10 seconds.
+function tcWords(t){const [h,m,x]=t.split(":").map(Number);return [h?h+"h":"",m?m+"m":"",x+"s"].filter(Boolean).join(" ")}
 function stages(f){return f.scenes.map(scene).map((s,k)=>({...s,k})).sort((a,b)=>(b.x||1)-(a.x||1)||a.k-b.k)}
 
 function round(){
@@ -551,10 +580,11 @@ function round(){
   const f=film(), sc=stages(f), r0=S.i;S.sc=sc;
   app.innerHTML=`<section style="display:flex;flex-direction:column;gap:16px">
     <div class="roundhead"><span>Film <strong>${S.i+1}</strong> of ${POOL.length}</span><span id="rh">Frame 1 of 3</span></div>
+    ${S.i===0&&!S.ghost?`<p class="coach">Each ticket is a <b>moment in the film</b> (hours:minutes:seconds). Hardest first, then an easier one every 10s. Tap a ticket to jump ahead.</p>`:""}
     <div class="reel">${sc.map((s,k)=>`<button class="tc" data-k="${k}" type="button" disabled>${s.t}<small><span class="mult m${String(TIERS[k]).replace(".","")}">×${TIERS[k]}</span></small></button>`).join("")}</div>
     <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="fclue" id="fclue" hidden></div><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
     <div class="timer"><i id="bar"></i><span class="mark" style="left:33.33%"></span><span class="mark" style="left:66.66%"></span></div>
-    <div class="timerrow"><span>Time <b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
+    <div class="timerrow"><span>⏱ <b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s left</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
     <form class="guess" id="gform" autocomplete="off">
       <input id="guess" placeholder="Get ready…" disabled aria-label="Film title">
       <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled>💡<span>Clue<small>½ pts</small></span></button>
@@ -614,7 +644,7 @@ function jumpTo(k){
 function showStage(k){
   if(k>=1)setTimeout(()=>nudge(true),0);
   S.stage=k;const s=S.sc[k];S.pick=s.t;
-  getImg(s.img).then(el=>{if(S.stage!==k)return;$("#img").innerHTML=`<div class="burn">${s.t}</div>`;$("#img").prepend(el.cloneNode())});
+  getImg(s.img).then(el=>{if(S.stage!==k)return;$("#img").innerHTML=`<div class="burn"><small>FRAME FROM</small><b>${s.t}</b><i>${tcWords(s.t)} into the film</i></div>`;$("#img").prepend(el.cloneNode())});
   app.querySelectorAll(".tc").forEach(b=>{const j=+b.dataset.k;b.classList.toggle("chosen",j===k);b.classList.toggle("spent",j<k);const ahead=j>k&&S.phase==="guess";b.classList.toggle("ahead",ahead);b.classList.toggle("nextup",ahead&&j===k+1);b.disabled=!ahead;b.title=ahead?`Jump to this frame now (×${TIERS[j]})`:""});
   $("#rh").textContent=`Frame ${k+1} of 3 · ×${TIERS[k]}`;
   if(k>0){const f=$("#frame");f.classList.remove("swap");void f.offsetWidth;f.classList.add("swap")}
