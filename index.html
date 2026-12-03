@@ -479,13 +479,13 @@ const FILMS = [
   {title:"The Hunger Games",year:2012,batch:6,scenes:[{t:"00:32:30",x:1,img:"frames/hungergames_00-32-30.jpg"},{t:"00:56:27",x:1.5,img:"frames/hungergames_00-56-27.jpg"},{t:"02:00:19",x:2,img:"frames/hungergames_02-00-19.jpg"}]},
   {title:"Matilda",year:1996,batch:6,scenes:[{t:"00:05:53",x:2,img:"frames/matilda_00-05-53.jpg"},{t:"00:33:22",x:1,img:"frames/matilda_00-33-22.jpg"},{t:"00:49:51",x:1.5,img:"frames/matilda_00-49-51.jpg"}]},
   {title:"Beauty and the Beast",year:1991,batch:6,scenes:[{t:"00:28:52",x:1.5,img:"frames/beauty_00-28-52.jpg"},{t:"00:38:23",x:1,img:"frames/beauty_00-38-23.jpg"},{t:"00:47:54",x:2,img:"frames/beauty_00-47-54.jpg"}]},
-  {title:"Bridesmaids",year:2011,batch:6,scenes:[{t:"00:58:53",x:2,img:"frames/bridesmaids_00-58-53.jpg"},{t:"01:13:29",x:1.5,img:"frames/bridesmaids_01-13-29.jpg"},{t:"01:42:40",x:1,img:"frames/bridesmaids_01-42-40.jpg"}]},
-  {title:"The Social Network",year:2010,batch:6,scenes:[{t:"00:20:43",x:2,img:"frames/socialnetwork_00-20-43.jpg"},{t:"00:27:28",x:1,img:"frames/socialnetwork_00-27-28.jpg"},{t:"00:34:12",x:1.5,img:"frames/socialnetwork_00-34-12.jpg"}]},
+  {title:"Bridesmaids",year:2011,batch:7,reserve:true,scenes:[{t:"00:58:53",x:2,img:"frames/bridesmaids_00-58-53.jpg"},{t:"01:13:29",x:1.5,img:"frames/bridesmaids_01-13-29.jpg"},{t:"01:42:40",x:1,img:"frames/bridesmaids_01-42-40.jpg"}]},
+  {title:"The Social Network",year:2010,batch:7,reserve:true,scenes:[{t:"00:20:43",x:2,img:"frames/socialnetwork_00-20-43.jpg"},{t:"00:27:28",x:1,img:"frames/socialnetwork_00-27-28.jpg"},{t:"00:34:12",x:1.5,img:"frames/socialnetwork_00-34-12.jpg"}]},
   {title:"Braveheart",year:1995,batch:6,scenes:[{t:"00:10:40",x:2,img:"frames/braveheart_00-10-40.jpg"},{t:"00:40:31",x:1,img:"frames/braveheart_00-40-31.jpg"},{t:"01:30:17",x:1.5,img:"frames/braveheart_01-30-17.jpg"}]},
   {title:"Hook",year:1991,batch:6,scenes:[{t:"01:19:57",x:1.5,img:"frames/hook_01-19-57.jpg"},{t:"01:43:46",x:2,img:"frames/hook_01-43-46.jpg"},{t:"01:51:42",x:1,img:"frames/hook_01-51-42.jpg"}]}
 ];
 // Which films the daily run uses. While testing, set to a batch number to play only that batch; null mixes every film.
-// Film sets by day (each switches at midnight UK): #149 (1 Dec) test 3 · #150 (2 Dec) test 4 · #151 (3 Dec) test 5 · #152 (4 Dec) test 6, 10 films.
+// Film sets by day (each switches at midnight UK): #149 (1 Dec) test 3 · #150 (2 Dec) test 4 · #151 (3 Dec) test 5 · #152 (4 Dec) test 6, 8 films. reserve:true = frames captured, kept for a later set (never played or posted).
 const TEST_BATCH = DAY>=152 ? 6 : DAY>=151 ? 5 : DAY>=150 ? 4 : 3;
 const POOL = TEST_BATCH ? FILMS.filter(f=>f.batch===TEST_BATCH) : FILMS;
 
