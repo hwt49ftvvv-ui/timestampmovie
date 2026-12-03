@@ -228,17 +228,15 @@ body.typing .frame .burn{padding:3px 6px} body.typing .frame .burn i{font-size:1
    Laptops/desktops: always shown there with labels; a used clue shows as a strip on the frame. */
 .guess .pw{order:-1}
 .guess .pw span{display:none}
-/* A used clue shows as a strip across the top of the frame on every screen, so the keyboard can't hide it. */
+/* Laptops: a used clue shows as a strip across the top of the frame. Phones: a slim strip right under the frame
+   (the frame is too small to cover), which stays just above the guess box while the keyboard is open. */
 .fclue{display:none}
+@media (pointer:coarse){.fclue{display:none!important}}
 .fclue:not([hidden]){display:block;position:absolute;left:0;right:0;top:20px;z-index:4;background:rgba(20,15,46,.92);border-bottom:3px solid var(--gold);padding:8px 12px;font-size:16px;line-height:1.35;color:var(--fg);pointer-events:none}
 .fclue b{font-family:var(--display);font-size:9px;font-weight:400;color:var(--gold);margin-right:8px}
 .fclue .pat{display:inline;margin-left:10px;font-family:var(--display);font-size:12px;letter-spacing:.14em;color:var(--gold)}
 .fclue .pn{display:inline;margin-left:8px;font-size:13px;color:var(--muted)}
-@media (max-width:560px){.fclue:not([hidden]){font-size:14px;padding:6px 10px}.fclue .pat{font-size:11px;letter-spacing:.1em;white-space:nowrap}.fclue .pn{display:none}}
-body.typing .fclue:not([hidden]){font-size:13px;padding:5px 8px;top:16px}
-.clue{display:none!important}
-/* With a clue showing, the clock that rides on the frame while typing moves to the bottom right. */
-body.typing .frame.clued .fhud{top:auto;bottom:12px;left:auto;right:8px}
+@media (pointer:fine){.clue{display:none!important}}
 .guess .pw em{font-style:normal}
 @media (pointer:fine){
   .guess{gap:8px}
@@ -349,7 +347,7 @@ body.typing .guess{gap:6px}
 body.typing .guess .pw{display:block;flex:0 0 auto;width:44px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:18px;padding:0}
 body.typing .guess .pw:disabled{opacity:.35}
 body.typing .guess .go{padding:0 10px;font-size:10px}
-body.typing .clue{padding:5px 8px;font-size:13px;order:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.typing .clue{padding:5px 8px;font-size:13px;order:1}
 body.typing .guess{order:2}
 body.typing .powers,body.typing #verdict{order:3}
 body.typing .clue .pat{display:inline;margin:0 0 0 8px;font-size:11px;letter-spacing:.12em}
@@ -381,6 +379,31 @@ body.typing .guess .pw,body.kb .guess .pw{display:flex;flex-direction:column;ali
 body.typing .guess .pw span,body.kb .guess .pw span{display:block;font-size:0;line-height:1}
 body.typing .guess .pw small,body.kb .guess .pw small{font-family:var(--body);font-weight:900;font-size:10px;letter-spacing:0;color:var(--ink);white-space:nowrap}
 body.typing .guess .pw.used:disabled,body.kb .guess .pw.used:disabled{opacity:.6;filter:none}
+/* Phones mid-round: the marquee shrinks to one slim row so the frame gets the room. */
+body.inround .marquee{flex-wrap:nowrap;gap:8px;padding:9px 12px;box-shadow:0 0 0 3px var(--gold-d),0 0 0 6px var(--ink),0 0 24px rgba(255,208,74,.25)}
+body.inround .marquee::before{inset:3px;border-width:4px}
+body.inround .brand{flex-direction:row;align-items:center;gap:8px}
+body.inround .now,body.inround .mute span{display:none}
+body.inround .logo{font-size:16px;text-shadow:2px 2px 0 var(--ink)}
+body.inround .ep{font-size:8px}
+@media (max-width:400px){body.inround .ep{display:none}}
+body.inround .marquee>.brand{min-width:0}
+body.inround .mute{padding:4px}
+body.inround .hud{width:auto;gap:8px;font-size:10px}
+body.inround .hud .score{padding:5px 7px;min-width:5ch}
+body.inround .lives{gap:3px}
+body.inround .life{width:14px;height:17px}
+body.inround .streak{padding:5px 6px;font-size:8px}
+body.inround:not(.typing) .wrap{padding-top:12px;gap:14px}
+body.inround:not(.typing) .tc{padding:20px 4px 30px}
+body.inround .tc::before{top:5px;font-size:10px}
+body.inround .tc small{bottom:6px}
+/* Phones: the used clue, one compact strip under the frame. */
+@media (pointer:coarse){
+  .clue{border:2px solid var(--gold);padding:6px 10px;font-size:14px;line-height:1.35}
+  .clue .pat{display:inline;margin:0 0 0 8px;font-size:12px;letter-spacing:.12em}
+  .clue .pn{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -607,6 +630,7 @@ function round(){
     <div class="roundhead"><span>Film <strong>${S.i+1}</strong> of ${POOL.length}</span><span id="rh">Frame 1 of 3</span></div>
     <div class="reel">${sc.map((s,k)=>`<button class="tc" data-k="${k}" type="button" disabled>${s.t}<small><span class="mult m${String(TIERS[k]).replace(".","")}">×${TIERS[k]}</span></small></button>`).join("")}</div>
     <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="fclue" id="fclue" hidden></div><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
+    <div class="clue" id="clue" hidden></div>
     <div class="timer"><i id="bar"></i><span class="mark" style="left:33.33%"></span><span class="mark" style="left:66.66%"></span></div>
     <div class="timerrow"><span>⏱ <b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s left</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
     <form class="guess" id="gform" autocomplete="off">
@@ -616,7 +640,6 @@ function round(){
       <button class="go" id="go" disabled>Guess</button>
       <ul class="sugg" id="sugg" hidden></ul>
     </form>
-    <div class="clue" id="clue" hidden></div>
     <div class="hint" id="hint" hidden>Stuck? Tap 💡 Clue for the year, star &amp; letters</div>
     <div class="powers"><button class="ghost" id="cluebtn" type="button" disabled></button><button class="ghost" id="skip" type="button" disabled></button></div>
     <div id="verdict"></div>
