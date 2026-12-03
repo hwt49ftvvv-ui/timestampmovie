@@ -91,6 +91,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .steps .ico{font-size:28px;line-height:1}
 .steps b{display:block;font-size:17px;font-weight:900;color:var(--gold);line-height:1.25}
 .steps p{margin:4px 0 0;font-size:16px;font-weight:600;line-height:1.4;color:var(--fg)}
+.helps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.helphead{grid-column:1/-1;font-weight:900;font-size:16px;color:var(--fg)}
+.help{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px 12px;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.help b{font-family:var(--display);font-weight:400;font-size:13px}
+.help span{font-size:14px;font-weight:700;line-height:1.3}
+.help.hc{background:var(--teal)}.help.hs{background:#ff9ec4}
+@media (max-width:760px){.helps{gap:6px}.helphead{font-size:15px}.help{padding:8px 10px}.help span{font-size:13px}}
 .tcx{font-family:var(--display);font-size:12px;color:var(--ink);background:var(--ticket);padding:2px 5px;white-space:nowrap}
 .cta.playbtn{font-size:16px;padding:18px 26px}
 .more{font-size:15px;color:var(--muted)}
@@ -168,10 +175,10 @@ body.typing .coach{display:none}
 .frame .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .frame .burn{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 16px);background:rgba(20,15,46,.9);border:2px solid var(--gold);padding:5px 9px;box-shadow:3px 3px 0 var(--ink)}
 .frame .burn small{font-family:var(--body);font-weight:900;font-size:11px;letter-spacing:.08em;color:var(--teal)}
-.frame .burn b{font-family:var(--display);font-weight:400;font-size:clamp(11px,3vw,16px);color:var(--gold)}
-.frame .burn i{font-family:var(--body);font-style:normal;font-weight:800;font-size:13px;color:var(--fg)}
-@media (max-width:560px){.frame .burn small{display:none}.frame .burn i{font-size:12px}}
-body.typing .frame .burn{padding:3px 6px} body.typing .frame .burn small,body.typing .frame .burn i{display:none}
+.frame .burn b{font-weight:900;color:var(--gold)}
+.frame .burn i{font-family:var(--body);font-style:normal;font-weight:800;font-size:15px;color:var(--fg)}
+@media (max-width:560px){.frame .burn i{font-size:13px}}
+body.typing .frame .burn{padding:3px 6px} body.typing .frame .burn i{font-size:12px}
 /* curtains: two velvet panels that part, in steps, when a frame is revealed */
 .frame .shut{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:10px;color:var(--fg);letter-spacing:.08em;text-transform:uppercase;text-align:center;text-shadow:2px 2px 0 var(--ink);isolation:isolate}
 .frame .shut::before,.frame .shut::after{content:"";position:absolute;top:0;bottom:0;width:51%;z-index:-1;
@@ -207,9 +214,10 @@ body.typing .frame .burn{padding:3px 6px} body.typing .frame .burn small,body.ty
 .xb.x0{background:var(--panel2);color:var(--muted)}
 .xb.drop{animation:flash .5s steps(4)}
 .powers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.powers .ghost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 6px;font-size:11px;line-height:1.2;text-align:center}
-.powers .ghost:disabled{opacity:.4;cursor:default}
-.powers .ghost small{color:var(--muted);font-size:8px;margin:0}
+.powers .ghost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 6px;font-size:12px;line-height:1.2;text-align:center;color:var(--ink)}
+#cluebtn{background:var(--teal)}#skip{background:#ff9ec4}#cluebtn:hover:not(:disabled){background:#8ff3e2}#skip:hover:not(:disabled){background:#ffbdd7}
+.powers .ghost:disabled{opacity:.45;filter:saturate(.4);cursor:default}
+.powers .ghost small{color:var(--ink);font-family:var(--body);font-weight:800;font-size:13px;margin:0}
 /* Nudge: when you're stuck (frame 2 or a wrong guess) the Clue button pulses and a hint appears. */
 .powers .ghost.nudge,.guess .pw.nudge{animation:nudge2 .9s steps(2) infinite;border-color:var(--gold)}
 @keyframes nudge2{50%{background:var(--gold);color:var(--ink)}}
@@ -552,10 +560,13 @@ function intro(){
     <h1>Name the film from <em>one frame.</em></h1>
     <p class="lede">${POOL.length} new films every day. Free.</p>
     <ol class="steps">
-      <li><span class="ico">🎞️</span><div><b>You see a frame from a film</b><p>Plus the exact moment it's from, like <span class="tcx">01:18:30</span> = 1 hour 18 min into the film.</p></div></li>
+      <li><span class="ico">🎞️</span><div><b>You see a frame from a film</b><p>Plus the moment it's from: <span class="tcx">01:18:30</span> = 1h 18m into the film.</p></div></li>
       <li><span class="ico">⏱️</span><div><b>It gets easier every 10 seconds</b><p>3 frames, hardest first. Not sure? Tap the next timestamp to see an easier frame now.</p></div></li>
-      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>Guess early for more points. You have 3 lives, plus 💡 one clue and ⏭ one skip.</p></div></li>
+      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>Guess early for more points. You have 3 lives.</p></div></li>
     </ol>
+    <div class="helps"><div class="helphead">Stuck? You get one of each per game:</div>
+      <div class="help hc"><b>💡 Clue</b><span>Shows the year, the star and the title's letters. Half points.</span></div>
+      <div class="help hs"><b>⏭ Skip</b><span>Move on to the next film. Costs a life.</span></div></div>
     <button class="cta playbtn" id="start" type="button">▶ Play today's ${POOL.length} films</button>
     <details class="more"><summary>Scoring details</summary>
       <ul>
@@ -643,7 +654,7 @@ function jumpTo(k){
 function showStage(k){
   if(k>=1)setTimeout(()=>nudge(true),0);
   S.stage=k;const s=S.sc[k];S.pick=s.t;
-  getImg(s.img).then(el=>{if(S.stage!==k)return;$("#img").innerHTML=`<div class="burn"><small>FRAME FROM</small><b>${s.t}</b><i>${tcWords(s.t)} into the film</i></div>`;$("#img").prepend(el.cloneNode())});
+  getImg(s.img).then(el=>{if(S.stage!==k)return;$("#img").innerHTML=`<div class="burn"><i><b>${tcWords(s.t)}</b> into the film</i></div>`;$("#img").prepend(el.cloneNode())});
   app.querySelectorAll(".tc").forEach(b=>{const j=+b.dataset.k;b.classList.toggle("chosen",j===k);b.classList.toggle("spent",j<k);const ahead=j>k&&S.phase==="guess";b.classList.toggle("ahead",ahead);b.classList.toggle("nextup",ahead&&j===k+1);b.disabled=!ahead;b.title=ahead?`Jump to this frame now (×${TIERS[j]})`:""});
   $("#rh").textContent=`Frame ${k+1} of 3 · ×${TIERS[k]}`;
   if(k>0){const f=$("#frame");f.classList.remove("swap");void f.offsetWidth;f.classList.add("swap")}
