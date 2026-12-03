@@ -553,8 +553,8 @@ function intro(){
     <p class="lede">${POOL.length} new films every day. Free.</p>
     <ol class="steps">
       <li><span class="ico">🎞️</span><div><b>You see a frame from a film</b><p>Plus the exact moment it's from, like <span class="tcx">01:18:30</span> = 1 hour 18 min into the film.</p></div></li>
-      <li><span class="ico">⏱️</span><div><b>It gets easier every 10 seconds</b><p>3 frames, hardest first. Guess early for more points.</p></div></li>
-      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>You have 3 lives, one clue and one skip.</p></div></li>
+      <li><span class="ico">⏱️</span><div><b>It gets easier every 10 seconds</b><p>3 frames, hardest first. Not sure? Tap the next timestamp to see an easier frame now.</p></div></li>
+      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>Guess early for more points. You have 3 lives, plus 💡 one clue and ⏭ one skip.</p></div></li>
     </ol>
     <button class="cta playbtn" id="start" type="button">▶ Play today's ${POOL.length} films</button>
     <details class="more"><summary>Scoring details</summary>
@@ -580,7 +580,6 @@ function round(){
   const f=film(), sc=stages(f), r0=S.i;S.sc=sc;
   app.innerHTML=`<section style="display:flex;flex-direction:column;gap:16px">
     <div class="roundhead"><span>Film <strong>${S.i+1}</strong> of ${POOL.length}</span><span id="rh">Frame 1 of 3</span></div>
-    ${S.i===0&&!S.ghost?`<p class="coach">Each ticket is a <b>moment in the film</b> (hours:minutes:seconds). Hardest first, then an easier one every 10s. Tap a ticket to jump ahead.</p>`:""}
     <div class="reel">${sc.map((s,k)=>`<button class="tc" data-k="${k}" type="button" disabled>${s.t}<small><span class="mult m${String(TIERS[k]).replace(".","")}">×${TIERS[k]}</span></small></button>`).join("")}</div>
     <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="fclue" id="fclue" hidden></div><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
     <div class="timer"><i id="bar"></i><span class="mark" style="left:33.33%"></span><span class="mark" style="left:66.66%"></span></div>
