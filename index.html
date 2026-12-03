@@ -100,6 +100,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @media (max-width:760px){.helps{gap:6px}.helphead{font-size:15px}.help{padding:8px 10px}.help span{font-size:13px}}
 .tcx{font-family:var(--display);font-size:12px;color:var(--ink);background:var(--ticket);padding:2px 5px;white-space:nowrap}
 .cta.playbtn{font-size:16px;padding:18px 26px}
+@media (max-width:560px){
+  .intro{gap:12px;padding-block:0}
+  .intro h1{font-size:clamp(19px,5.4vw,24px);line-height:1.3;text-shadow:3px 3px 0 var(--ink)}
+  .intro .lede{margin-top:-6px}
+  .intro .helps,.intro .more{order:1}
+  .wrap{padding-top:12px;gap:16px}
+}
 .more{font-size:15px;color:var(--muted)}
 .more summary{cursor:pointer;font-weight:800;color:var(--fg);text-decoration:underline;text-underline-offset:3px;width:max-content}
 .more ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;line-height:1.4}
@@ -379,21 +386,23 @@ body.typing .guess .pw,body.kb .guess .pw{display:flex;flex-direction:column;ali
 body.typing .guess .pw span,body.kb .guess .pw span{display:block;font-size:0;line-height:1}
 body.typing .guess .pw small,body.kb .guess .pw small{font-family:var(--body);font-weight:900;font-size:10px;letter-spacing:0;color:var(--ink);white-space:nowrap}
 body.typing .guess .pw.used:disabled,body.kb .guess .pw.used:disabled{opacity:.6;filter:none}
-/* Phones mid-round: the marquee shrinks to one slim row so the frame gets the room. */
-body.inround .marquee{flex-wrap:nowrap;gap:8px;padding:9px 12px;box-shadow:0 0 0 3px var(--gold-d),0 0 0 6px var(--ink),0 0 24px rgba(255,208,74,.25)}
-body.inround .marquee::before{inset:3px;border-width:4px}
-body.inround .brand{flex-direction:row;align-items:center;gap:8px}
-body.inround .now,body.inround .mute span{display:none}
-body.inround .logo{font-size:16px;text-shadow:2px 2px 0 var(--ink)}
-body.inround .ep{font-size:8px}
-@media (max-width:400px){body.inround .ep{display:none}}
-body.inround .marquee>.brand{min-width:0}
-body.inround .mute{padding:4px}
-body.inround .hud{width:auto;gap:8px;font-size:10px}
-body.inround .hud .score{padding:5px 7px;min-width:5ch}
-body.inround .lives{gap:3px}
-body.inround .life{width:14px;height:17px}
-body.inround .streak{padding:5px 6px;font-size:8px}
+/* Phones: the marquee is one slim row (logo, sound, then score and lives in a game) so the page below gets the room. */
+@media (max-width:560px){
+.marquee{flex-wrap:nowrap;gap:8px;padding:9px 12px;box-shadow:0 0 0 3px var(--gold-d),0 0 0 6px var(--ink),0 0 24px rgba(255,208,74,.25)}
+.marquee::before{inset:3px;border-width:4px}
+.brand{flex-direction:row;align-items:center;gap:8px}
+.now,.mute span{display:none}
+.logo{font-size:16px;text-shadow:2px 2px 0 var(--ink)}
+.ep{font-size:8px}
+@media (max-width:400px){.ep{display:none}}
+.marquee>.brand{min-width:0}
+.mute{padding:4px}
+.hud{width:auto;gap:8px;font-size:10px}
+.hud .score{padding:5px 7px;min-width:5ch}
+.lives{gap:3px}
+.life{width:14px;height:17px}
+.streak{padding:5px 6px;font-size:8px}
+}
 body.inround:not(.typing) .wrap{padding-top:12px;gap:14px}
 body.inround:not(.typing) .tc{padding:20px 4px 30px}
 body.inround .tc::before{top:5px;font-size:10px}
