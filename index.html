@@ -444,6 +444,9 @@ function ukParts(d=new Date()){const o={};for(const p of new Intl.DateTimeFormat
 function ukDay(d){const p=ukParts(d);return Math.round((Date.UTC(p.year,p.month-1,p.day)-LAUNCH)/864e5)+1}
 const DAY = ukDay();
 const LIVES = 3;
+// From #154 (6 Dec 2026) there are no lives: everyone plays every film and the score is all that counts.
+// Wrong guesses still break your streak; timeouts and skips score 0.
+const USE_LIVES = DAY < 154;
 const ROUND_SECONDS = 30;
 const READY_SECONDS = 3;   // get-ready countdown before each film
 const TOUCH = matchMedia("(pointer: coarse)").matches;   // phones and tablets: no auto-focus, so the keyboard doesn't hide the frame
@@ -595,7 +598,7 @@ const fmt = n=>n.toLocaleString("en-US");
 $("#ep").textContent = "#"+DAY;
 $("#foot").textContent = `${POOL.length} films · every frame taken at the exact timecode shown`;
 
-function newRun(){S={i:0,score:0,lives:LIVES,log:[],phase:"pick",streak:0,bestStreak:0,clues:CLUES,skips:SKIPS,ghost:false,funLog:[]}}
+function newRun(){S={i:0,score:0,lives:USE_LIVES?LIVES:Infinity,log:[],phase:"pick",streak:0,bestStreak:0,clues:CLUES,skips:SKIPS,ghost:false,funLog:[]}}
 function film(){return POOL[ORDER[S.i]]}
 function scene(sc){return Array.isArray(sc)?{t:sc[0],d:sc[1]}:sc}
 
@@ -608,6 +611,7 @@ function renderHud(){
   sk.hidden=S.streak<1||S.ghost;
   sk.innerHTML=`🔥 ${S.streak} <b>next ×${nx}</b>`;
   if(S.ghost){$("#lives").innerHTML=`<span class="fun">FOR FUN</span>`;return}
+  if(!USE_LIVES){$("#lives").innerHTML="";return}
   $("#lives").innerHTML = Array.from({length:LIVES},(_,k)=>`<i class="life ${k>=S.lives?"lost":""}" title="life"></i>`).join("");
 }
 
@@ -621,19 +625,19 @@ function intro(){
     <ol class="steps">
       <li><span class="ico">🎞️</span><div><b>You see a frame from a film</b><p>Plus the moment it's from: <span class="tcx">01:18:30</span> = 1h 18m into the film.</p></div></li>
       <li><span class="ico">⏱️</span><div><b>It gets easier every 10 seconds</b><p>3 frames, hardest first. Not sure? Tap the next timestamp to see an easier frame now.</p></div></li>
-      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>Guess early for more points. You have 3 lives.</p></div></li>
+      <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>Guess early for more points.${USE_LIVES?" You have 3 lives.":" Wrong guesses break your streak."}</p></div></li>
     </ol>
     <div class="helps"><div class="helphead">Stuck? You get one of each per game:</div>
       <div class="help hc"><b>💡 Clue</b><span>Shows the year, the star and the title's letters. Half points.</span></div>
-      <div class="help hs"><b>⏭ Skip</b><span>Move on to the next film. Costs a life.</span></div></div>
+      <div class="help hs"><b>⏭ Skip</b><span>Move on to the next film.${USE_LIVES?" Costs a life.":" Scores 0."}</span></div></div>
     <button class="cta playbtn" id="start" type="button">▶ Play today's ${POOL.length} films</button>
     <details class="more"><summary>Scoring details</summary>
       <ul>
         <li>Points count down from ${fmt(MAX_PTS)} while the clock runs. Frame 1 scores ×2, frame 2 ×1.5, frame 3 ×1.</li>
-        <li>Wrong guesses, timeouts and skips cost a life. The clock keeps running, so you can guess again.</li>
+        <li>${USE_LIVES?"Wrong guesses, timeouts and skips cost a life.":"Wrong guesses break your streak. Timeouts and skips score 0."} The clock keeps running, so you can guess again.</li>
         <li>Clue: shows the year, the star and the title's letters, for half points.</li>
         <li>Streak: films in a row with no wrong guesses earn ×1.2, ×1.5, then ×2.</li>
-        <li>Out of lives? Keep playing for fun.</li>
+        ${USE_LIVES?"<li>Out of lives? Keep playing for fun.</li>":""}
       </ul>
     </details>
   </section>`;
@@ -658,7 +662,7 @@ function round(){
     <form class="guess" id="gform" autocomplete="off">
       <input id="guess" placeholder="Get ready…" disabled aria-label="Film title">
       <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled><em>💡</em><span>Clue<small>½ pts</small></span></button>
-      <button class="pw" id="skip2" type="button" aria-label="Skip, costs a life" disabled><em>⏭</em><span>Skip<small>−1 life</small></span></button>
+      <button class="pw" id="skip2" type="button" aria-label="Skip${USE_LIVES?", costs a life":""}" disabled><em>⏭</em><span>Skip<small>${USE_LIVES?"−1 life":"0 pts"}</small></span></button>
       <button class="go" id="go" disabled>Guess</button>
       <ul class="sugg" id="sugg" hidden></ul>
     </form>
@@ -677,7 +681,7 @@ function round(){
   $("#skip2").onclick=()=>$("#skip").click();
   Promise.all(sc.map(s=>getImg(s.img))).then(()=>{if(S&&S.i===r0&&S.phase==="load")ready()}).catch(()=>{
     if(!S||S.i!==r0)return;
-    $(".shut").innerHTML=`<div class="cd"><span>The frames didn't load. No life lost.</span><button class="cta" id="reload" type="button">Try again</button></div>`;
+    $(".shut").innerHTML=`<div class="cd"><span>The frames didn't load. Nothing lost.</span><button class="cta" id="reload" type="button">Try again</button></div>`;
     $("#reload").onclick=()=>round();
   });
 }
@@ -724,14 +728,14 @@ function renderPowers(active){
   const c=$("#cluebtn"),k=$("#skip");if(!c)return;
   const cUsed=S.clueOn||(!S.ghost&&S.clues<1), kUsed=!S.ghost&&S.skips<1;
   c.innerHTML=cUsed?"<span>✓ Clue</span><small>used</small>":S.ghost?"<span>💡 Clue</span><small>free for fun</small>":`<span>💡 Clue</span><small>½ pts · ${S.clues} left</small>`;
-  k.innerHTML=kUsed?"<span>✓ Skip</span><small>used</small>":S.ghost?"<span>⏭ Skip</span><small>free for fun</small>":`<span>⏭ Skip</span><small>−1 life · ${S.skips} left</small>`;
+  k.innerHTML=kUsed?"<span>✓ Skip</span><small>used</small>":S.ghost?"<span>⏭ Skip</span><small>free for fun</small>":`<span>⏭ Skip</span><small>${USE_LIVES?"−1 life":"0 pts"} · ${S.skips} left</small>`;
   c.disabled=!active||S.clueOn||(!S.ghost&&S.clues<1);
   k.disabled=!active||(!S.ghost&&S.skips<1);
   if(c.disabled)nudge(false);
   const c2=$("#clue2"),k2=$("#skip2");if(c2){c2.disabled=c.disabled;k2.disabled=k.disabled;
     c2.innerHTML=`<em>${cUsed?"✓":"💡"}</em><span>Clue<small>${cUsed?"used":S.ghost?"free":"½ pts"}</small></span>`;c2.classList.toggle("used",cUsed);
-    k2.innerHTML=`<em>${kUsed?"✓":"⏭"}</em><span>Skip<small>${kUsed?"used":S.ghost?"free":"−1 life"}</small></span>`;k2.classList.toggle("used",kUsed);
-    c2.title=S.ghost?"Clue":`Clue · ½ pts · ${S.clues} left`;k2.title=S.ghost?"Skip":`Skip · −1 life · ${S.skips} left`}
+    k2.innerHTML=`<em>${kUsed?"✓":"⏭"}</em><span>Skip<small>${kUsed?"used":S.ghost?"free":USE_LIVES?"−1 life":"0 pts"}</small></span>`;k2.classList.toggle("used",kUsed);
+    c2.title=S.ghost?"Clue":`Clue · ½ pts · ${S.clues} left`;k2.title=S.ghost?"Skip":`Skip · ${USE_LIVES?"−1 life":"0 pts"} · ${S.skips} left`}
 }
 // Pulse the Clue button (and show the hint) when the player looks stuck.
 function nudge(on){
@@ -847,15 +851,15 @@ function submit(title){
   if(norm(title)===norm(film().title))return finishRound(true,title,left,false);
   // Wrong: costs a life, but the clock keeps running and you can guess again.
   S.streak=0;
-  if(!S.ghost)S.lives--;
+  if(!S.ghost&&USE_LIVES)S.lives--;
   renderHud();
   $("#frame").classList.remove("shake");void $("#frame").offsetWidth;$("#frame").classList.add("shake");
-  SFX.wrong();if(!S.ghost)SFX.life();
+  SFX.wrong();if(!S.ghost&&USE_LIVES)SFX.life();
   if(!S.ghost&&S.lives<=0)return finishRound(false,title,left,false);
   nudge(true);
   const inp=$("#guess");inp.value="";$("#sugg").hidden=true;$("#go").disabled=true;if(!TOUCH)inp.focus();
-  $("#verdict").innerHTML=`<div class="verdict no flash"><div><div class="t">Not ${title}.</div><div class="s">${S.ghost?"Just for fun · keep guessing":`−1 life · ${S.lives} ${S.lives===1?"life":"lives"} left · keep guessing`}</div></div></div>`;
-  const t=$("#ftoast");if(t){t.textContent=`Not ${title} · ${S.ghost?"keep guessing":"−1 life"}`;t.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(()=>t.classList.remove("show"),1800)}
+  $("#verdict").innerHTML=`<div class="verdict no flash"><div><div class="t">Not ${title}.</div><div class="s">${S.ghost?"Just for fun · keep guessing":!USE_LIVES?"Keep guessing, the clock is still running":`−1 life · ${S.lives} ${S.lives===1?"life":"lives"} left · keep guessing`}</div></div></div>`;
+  const t=$("#ftoast");if(t){t.textContent=`Not ${title} · ${S.ghost||!USE_LIVES?"keep guessing":"−1 life"}`;t.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(()=>t.classList.remove("show"),1800)}
 }
 
 function finishRound(ok,guess,left,timeout,skipped){
@@ -864,7 +868,7 @@ function finishRound(ok,guess,left,timeout,skipped){
   const pts=ok?points(left):0, sm=ok&&!S.ghost?streakMult(S.streak+1):1;
   S.score+=pts;
   if(ok){S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak)}else S.streak=0;
-  if(!ok&&!S.ghost&&(timeout||skipped))S.lives--;      // a wrong guess already took its life
+  if(!ok&&!S.ghost&&USE_LIVES&&(timeout||skipped))S.lives--;      // a wrong guess already took its life
   renderHud();
   $("#guess").disabled=true;$("#go").disabled=true;$("#sugg").hidden=true;renderPowers(false);
   app.querySelectorAll(".tc").forEach(b=>{b.classList.remove("chosen","ahead","nextup");b.disabled=true});
@@ -876,14 +880,14 @@ function finishRound(ok,guess,left,timeout,skipped){
   const over=died||last, more=died&&!last;
   const sub=S.ghost?(ok?`Solved in ${used.toFixed(1)}s · just for fun`:"Just for fun")
     :ok?`Solved in ${used.toFixed(1)}s on frame ${S.stage+1} · ×${tx}${S.clueOn?" · clue ½":""}${sm>1?` · 🔥 ×${sm} streak`:""}`
-    :died?(last?"Out of lives. Your score is locked in.":`Out of lives, so your score is locked in. But you can still play the other ${POOL.length-1-S.i} films just for fun!`):`${S.lives} ${S.lives===1?"life":"lives"} left`;
+    :died?(last?"Out of lives. Your score is locked in.":`Out of lives, so your score is locked in. But you can still play the other ${POOL.length-1-S.i} films just for fun!`):!USE_LIVES?(last?"No points this time":`No points this time · ${POOL.length-1-S.i} ${POOL.length-1-S.i===1?"film":"films"} to go`):`${S.lives} ${S.lives===1?"life":"lives"} left`;
   const v=$("#verdict");
   v.innerHTML=`<div class="verdict ${ok?"ok":"no"} ${ok?"":"flash"}">
     <div><div class="t">${msg}</div><div class="s">${sub}</div></div>
     ${more?`<div class="choice"><button class="cta" id="fun" type="button">🍿 Keep playing<small>${POOL.length-1-S.i} films left · for fun</small></button><button class="cta alt" id="next" type="button">🏆 See results<small>your score · share it</small></button></div></div>`
-    :`<div class="vbtns"><span class="pts">${S.ghost?"":ok?"+"+fmt(pts):(skipped||timeout)?"−1 life":""}</span>
+    :`<div class="vbtns"><span class="pts">${S.ghost?"":ok?"+"+fmt(pts):(skipped||timeout)?(USE_LIVES?"−1 life":"+0"):""}</span>
     <button class="cta" id="next" type="button">${over?"See results":"Next film"}</button></div></div>`}`;
-  if(!ok){if(skipped||timeout){$("#frame").classList.add("shake");SFX.wrong();if(!S.ghost)SFX.life()}}else{sparkle();SFX.correct();if(sm>1)setTimeout(()=>SFX.streak(),550)}
+  if(!ok){if(skipped||timeout){$("#frame").classList.add("shake");SFX.wrong();if(!S.ghost&&USE_LIVES)SFX.life()}}else{sparkle();SFX.correct();if(sm>1)setTimeout(()=>SFX.streak(),550)}
   // Close the keyboard, hide the guess area and bring the result + "Next film" into view.
   if(document.activeElement)document.activeElement.blur();
   document.body.classList.remove("typing");
