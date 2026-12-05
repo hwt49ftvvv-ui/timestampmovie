@@ -14,7 +14,7 @@
 <title>Timestamp</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: a pixel-art picture palace at night. Marquee up top, the screen with velvet curtains in the middle,
    ticket-stub timecodes above it, guess box below. Deliberately one look (night sky), so a single dark theme. */
@@ -417,6 +417,193 @@ body.inround .tc small{bottom:6px}
   .clue .pn{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ================= Starlit art deco (Dec 2026) =================
+   Midnight-blue sky, brass-gold accents, Limelight for the big words, Inter for text, JetBrains Mono for timecodes.
+   Everything below overrides the old pixel-art palace look above. */
+:root{
+  --ink:#0a0e1f; --panel:#141c36; --panel2:#26304d; --fg:#efe6cf; --muted:#a7acc2;
+  --gold:#e3c77d; --gold-d:#b8924a; --brass:#c9a961; --line:rgba(201,169,97,.32);
+  --velvet:#e3c77d; --velvet-d:#121a33; --velvet-l:#fff1c4; --teal:#e3c77d; --pink:#e3c77d; --ticket:#e3c77d;
+  --deco:"Limelight", Georgia, serif; --display:"Inter", system-ui, sans-serif; --body:"Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+html{background:#0a0e1f}
+body{font-size:16px;background:radial-gradient(120% 70% at 50% 0%,#2b2f6b 0%,#141a36 55%,#0a0e1f 100%) fixed #0a0e1f}
+#sky{image-rendering:auto}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.px{clip-path:none}
+@keyframes shine{0%{background-position:-150% 0}100%{background-position:250% 0}}
+@keyframes glow{50%{background-color:rgba(227,199,125,.22);box-shadow:0 0 16px rgba(227,199,125,.45)}}
+
+/* header: a slim gold-ruled bar */
+.marquee{background:none;border:0;border-bottom:1px solid var(--line);box-shadow:none;padding:6px 2px 12px}
+.marquee::before{display:none}
+.now{font-family:var(--body);font-size:10px;letter-spacing:.32em;color:var(--muted)}
+.logo{font-family:var(--deco);font-size:clamp(24px,5vw,32px);letter-spacing:.05em;text-shadow:none;
+  background:linear-gradient(100deg,#b8924a 30%,#fff1c4 50%,#b8924a 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.ep{font-family:var(--mono);font-size:11px;color:var(--muted);opacity:1;letter-spacing:.04em}
+.mute{background:none;border:1px solid var(--line);border-radius:20px;color:var(--gold);font-family:var(--body);font-size:10px;letter-spacing:.08em;padding:4px 9px}
+.mute.off{border-color:var(--panel2)}
+#deco{display:none!important}
+.hud{font-family:var(--mono);font-size:13px}
+.hud .score{background:none;border:1px solid var(--brass);border-radius:20px;color:var(--gold);padding:5px 12px}
+.streak{font-family:var(--body);font-weight:600;font-size:11px;color:var(--velvet-d);background:var(--gold);border-radius:20px;padding:5px 10px;animation:none}
+.streak b{color:inherit}
+
+/* front page */
+.kick{font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:.32em;color:var(--muted)}
+.kick::before,.kick::after{content:"✦";color:var(--gold);margin:0 .7em}
+.kick::before{margin-left:0}
+.intro h1{font-family:var(--deco);font-size:clamp(28px,6vw,46px);line-height:1.15;letter-spacing:.01em;text-shadow:none}
+.intro h1 em{color:var(--gold);text-shadow:none}
+.lede{font-weight:400;font-size:17px;color:var(--muted)}
+.steps{counter-reset:st;gap:18px}
+.steps li{counter-increment:st;background:none;border:0;border-top:1px solid var(--line);box-shadow:none;padding:14px 0 0}
+.steps .ico{display:none}
+.steps li::before{content:counter(st);flex:none;width:26px;height:26px;border:1px solid var(--brass);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold)}
+.steps b{font-size:16px;font-weight:600;color:var(--fg)}
+.steps p{font-size:15px;font-weight:400;color:var(--muted)}
+.helphead{font-weight:500;font-size:15px;color:var(--fg)}
+.help,.help.hc,.help.hs{background:none;border:1px solid var(--line);border-radius:10px;box-shadow:none;color:var(--muted)}
+.help b{font-family:var(--body);font-weight:600;font-size:14px;color:var(--gold)}
+.help span{font-weight:400}
+.tcx{font-family:var(--mono);font-size:12px;color:var(--velvet-d);background:var(--gold);border-radius:3px}
+.more summary{font-weight:500}
+.cta{background:var(--gold);color:var(--velvet-d);border:0;border-radius:999px;padding:13px 24px;font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:.01em;text-transform:none;
+  box-shadow:0 0 22px rgba(227,199,125,.32);transition:transform .12s,background .2s}
+.cta:hover{background:#f0d998}
+.cta:active{transform:scale(.97);box-shadow:0 0 12px rgba(227,199,125,.3)}
+.cta.playbtn{font-size:17px;padding:16px 30px}
+.cta.alt{background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--brass)}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;font-family:var(--body);font-weight:500;font-size:13px;color:var(--fg);box-shadow:none}
+.ghost:hover{background:rgba(227,199,125,.08)}
+.rule{background:none;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.rule b{font-family:var(--body);font-size:11px;color:var(--gold)}
+.rule b::before{display:none}
+
+/* in a round */
+.roundhead{font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:.24em}
+.roundhead strong{font-weight:600}
+.coach{background:rgba(20,28,54,.8);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.reel{gap:8px}
+.tc{background:transparent;color:var(--gold);font-family:var(--mono);font-weight:500;font-size:clamp(12px,3.3vw,19px);border-radius:3px;box-shadow:inset 0 0 0 1px var(--brass);
+  -webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  transition:transform .2s,background-color .3s,opacity .3s,color .3s}
+.tc::before{font-family:var(--body);font-weight:600;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.tc:hover:not(:disabled){transform:translateY(-2px);background:rgba(227,199,125,.1)}
+.tc.chosen{background:var(--gold);color:var(--velvet-d);transform:none;box-shadow:none}
+.tc.chosen::before{color:var(--velvet-d)}
+.tc.dim,.tc.spent{opacity:.35;filter:none}
+.tc.spent{text-decoration-thickness:1px;text-decoration-color:var(--gold)}
+.tc:disabled:not(.chosen):not(.spent){opacity:.55}
+.tc.ahead{opacity:1}
+.tc.ahead::before{color:var(--gold)}
+.tc.nextup{animation:glow 1.6s ease-in-out infinite}
+.tc .mult,.tc .m2,.tc .m15,.tc .m1{background:none;border:0;box-shadow:none;padding:0;color:inherit;font-family:var(--body);font-weight:600;font-size:clamp(10px,2.4vw,12px);opacity:.85}
+.tc.alt{background:rgba(227,199,125,.12)}
+.tc.alt::before{color:var(--gold)}
+.stage{padding:10px}
+.stage::before{background:radial-gradient(ellipse 50% 60% at 50% 40%,rgba(227,199,125,.12),transparent 70%)}
+.frame{border:0;border-radius:3px;background:#05070f;box-shadow:0 0 0 1px var(--brass),0 0 0 5px #0f1630,0 0 0 6px var(--brass),0 0 34px rgba(227,199,125,.22)}
+.frame::before{display:none}
+.frame .burn{background:rgba(10,14,31,.86);border:1px solid var(--brass);border-radius:6px;box-shadow:none}
+.frame .burn small{font-weight:600;color:var(--muted)}
+.frame .burn b{font-weight:600;color:var(--gold)}
+.frame .burn i{font-weight:500}
+.frame .shut{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.24em;color:var(--gold);text-shadow:none}
+.frame .shut::before,.frame .shut::after{background:repeating-linear-gradient(90deg,#121a33 0 22px,#17203f 22px 24px);transition:transform 1.1s cubic-bezier(.7,0,.25,1)}
+.frame .shut::before{box-shadow:inset -1px 0 0 var(--brass)}
+.frame .shut::after{box-shadow:inset 1px 0 0 var(--brass)}
+.shut .cd b{font-family:var(--deco);color:var(--gold);text-shadow:0 0 24px rgba(227,199,125,.4)}
+.shut .cd span{font-family:var(--body);font-size:12px;letter-spacing:.04em;background:rgba(10,14,31,.9);border:1px solid var(--line);border-radius:6px;color:var(--fg)}
+.spark{clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.timer{height:4px;background:var(--panel2);border:0;border-radius:2px;box-shadow:none}
+.timer::after{display:none}
+.timer i{border-radius:2px}
+.timer .mark{top:0;bottom:0;width:1px;background:var(--fg);opacity:.35}
+.timerrow{font-weight:400;font-size:14px}
+.timerrow b{font-family:var(--mono);font-weight:500}
+.xb,.xb.x2,.xb.x15,.xb.x1,.xb.x0{border:0;box-shadow:none;border-radius:20px;font-family:var(--body);font-weight:600;font-size:11px;padding:3px 8px}
+.xb.x2{background:var(--gold);color:var(--velvet-d)}
+.xb.x15{background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--brass)}
+.xb.x1{background:var(--panel2);color:var(--fg)}
+.powers .ghost{border-radius:10px;color:var(--gold)}
+.powers .ghost small{color:var(--muted);font-weight:500}
+.powers .ghost.nudge,.guess .pw.nudge{animation:glow 1.6s ease-in-out infinite;border-color:var(--gold)}
+.hint{font-weight:500;font-size:14px;letter-spacing:.02em}
+#clue2,#cluebtn,#skip2,#skip{background:none;color:var(--gold)}
+#clue2:hover:not(:disabled),#cluebtn:hover:not(:disabled),#skip2:hover:not(:disabled),#skip:hover:not(:disabled){background:rgba(227,199,125,.1)}
+@media (pointer:fine){
+  .guess button.pw{color:var(--gold);border:1px solid var(--brass);border-radius:10px;box-shadow:none;font-size:15px}
+  .guess .pw span{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.06em}
+  .guess .pw small{font-weight:500;color:var(--muted)}
+}
+body.kb .guess .pw,body.typing .guess .pw{border:1px solid var(--brass);border-radius:10px;box-shadow:none;color:var(--gold)}
+body.typing .guess .pw small,body.kb .guess .pw small{font-weight:600;color:var(--muted)}
+.clue{background:rgba(10,14,31,.75);border:1px solid var(--brass);border-radius:8px;font-size:15px}
+.clue b,.fclue b{font-family:var(--body);font-weight:600;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.clue .pat,.fclue .pat{font-family:var(--mono);font-weight:500}
+.fclue:not([hidden]){background:rgba(10,14,31,.9);border-bottom:1px solid var(--brass);top:0}
+.fun{font-family:var(--body);font-weight:600;font-size:10px;color:var(--velvet-d);background:var(--gold);border-radius:20px}
+.guess input{background:rgba(6,10,22,.75);border:1px solid #3a4560;border-radius:10px;box-shadow:none;font-size:17px}
+.guess input::placeholder{color:#6d7896}
+.guess .go{background:var(--gold);color:var(--velvet-d);border:0;border-radius:10px;font-family:var(--body);font-weight:600;font-size:14px;letter-spacing:.06em;box-shadow:none}
+.guess .go:active:not(:disabled){transform:scale(.96);box-shadow:none}
+body.typing .guess .go,body.kb .guess .go{font-size:12px}
+.guess .skip{background:none;border:1px solid var(--line);border-radius:10px;font-family:var(--body);font-size:11px;box-shadow:none}
+.sugg{background:#141c36;border:1px solid #3a4560;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.sugg li.on,.sugg li:hover{background:var(--gold);color:var(--velvet-d)}
+.verdict,.verdict.ok,.verdict.no{background:rgba(20,28,54,.85);border:1px solid var(--line);border-radius:10px;box-shadow:inset 3px 0 0 var(--muted)}
+.verdict.ok{box-shadow:inset 3px 0 0 var(--good)}
+.verdict.no{box-shadow:inset 3px 0 0 var(--bad)}
+.verdict .t{font-weight:600;font-size:18px}
+.verdict .pts{font-family:var(--mono);font-size:15px}
+.vbtns .cta{font-size:14px;padding:10px 18px}
+.choice .cta{font-size:14px}
+@keyframes flash{0%{background-color:rgba(255,93,108,.3)}100%{background-color:rgba(20,28,54,.85)}}
+.shake{animation-timing-function:ease-in-out}
+body.typing .ftoast.show{background:var(--bad);border:0;border-radius:8px;box-shadow:none;font-family:var(--body);font-weight:600;font-size:13px}
+body.typing .fhud{font-family:var(--mono);font-size:11px;background:rgba(10,14,31,.85);border-radius:6px}
+body.typing .fhud .xb{font-size:10px}
+
+/* the end */
+.end .kicker{font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:.28em;color:var(--muted)}
+.big{font-family:var(--deco);color:var(--gold);text-shadow:0 0 30px rgba(227,199,125,.35)}
+.big small{font-family:var(--body);font-weight:500;text-shadow:none}
+.stat{background:rgba(20,28,54,.8);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.stat b{font-family:var(--mono);font-weight:500;font-size:20px}
+.stat span{font-family:var(--body);font-weight:500;font-size:10px;letter-spacing:.14em}
+.chip{width:22px;height:22px;border:0;border-radius:4px;box-shadow:none}
+.log{background:rgba(20,28,54,.8);border:1px solid var(--line);border-radius:10px;box-shadow:none;overflow:hidden}
+.log div{border-top:1px solid var(--line);font-size:15px}
+.log .dot{border:0;border-radius:50%}
+.share{background:rgba(6,10,22,.75);border:1px solid #3a4560;border-radius:10px;font-size:15px}
+.share a{color:var(--gold)}
+.funcard{background:rgba(20,28,54,.8);border:1px dashed var(--brass);border-radius:10px;box-shadow:none}
+.funcard b{font-family:var(--body);font-weight:600;font-size:15px}
+.next b{font-family:var(--mono);font-weight:500;font-size:13px}
+footer{border-top:1px solid var(--line)}
+
+/* phones */
+@media (max-width:560px){
+  .marquee{padding:2px 0 10px;box-shadow:none}
+  .logo{font-size:22px;text-shadow:none}
+  .hud .score{padding:4px 10px}
+  .intro{text-align:left}
+  .intro .kick,.intro h1,.intro .lede{text-align:center}
+  .intro h1{font-size:clamp(26px,7.6vw,32px);line-height:1.15;text-shadow:none}
+  .steps{gap:0}
+  .steps li{padding:11px 0}
+  .steps li:last-child{border-bottom:1px solid var(--line)}
+  .cta.playbtn{padding:15px 14px}
+}
+@media (max-width:760px){.steps{gap:0}.steps li{padding:11px 0}}
+@media (max-width:480px){.tc{padding:24px 4px 34px}}
+body.inround:not(.typing) .tc{padding:20px 4px 30px}
+body.typing .tc{padding:9px 2px;font-size:clamp(10px,3vw,14px)}
+@media (pointer:coarse){.clue{border:1px solid var(--brass);padding:6px 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.logo{animation:none;background-position:50% 0}}
 </style>
 </head>
 <body>
@@ -424,7 +611,7 @@ body.inround .tc small{bottom:6px}
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="marquee">
-    <div class="brand"><div class="now">NOW SHOWING</div><div class="logo">TIME<span>STAMP</span></div><div class="eprow"><div class="ep" id="ep">#—</div><button class="mute" id="mute" type="button" aria-pressed="false"><i></i><span>SOUND ON</span></button></div></div>
+    <div class="brand"><div class="now">NOW SHOWING</div><div class="logo">Timestamp</div><div class="eprow"><div class="ep" id="ep">#—</div><button class="mute" id="mute" type="button" aria-pressed="false"><i></i><span>SOUND ON</span></button></div></div>
     <div class="lives deco" id="deco" aria-hidden="true"><i class="life"></i><i class="life"></i><i class="life"></i></div>
     <div class="hud" id="hud" hidden>
       <div class="streak" id="streak" hidden></div>
@@ -638,8 +825,8 @@ function intro(){
       <li><span class="ico">⌨️</span><div><b>Type the film's name</b><p>Guess early for more points.${USE_LIVES?" You have 3 lives.":" Wrong guesses break your streak."}</p></div></li>
     </ol>
     <div class="helps"><div class="helphead">Stuck? You get one of each per game:</div>
-      <div class="help hc"><b>💡 Clue</b><span>Shows the year, the star and the title's letters. Half points.</span></div>
-      <div class="help hs"><b>⏭ Skip</b><span>Move on to the next film.${USE_LIVES?" Costs a life.":" Scores 0."}</span></div></div>
+      <div class="help hc"><b>✦ Clue</b><span>Shows the year, the star and the title's letters. Half points.</span></div>
+      <div class="help hs"><b>» Skip</b><span>Move on to the next film.${USE_LIVES?" Costs a life.":" Scores 0."}</span></div></div>
     <button class="cta playbtn" id="start" type="button">▶ Play today's ${POOL.length} films</button>
     <details class="more"><summary>Scoring details</summary>
       <ul>
@@ -668,15 +855,15 @@ function round(){
     <div class="stage"><div class="frame real" id="frame"><div class="img" id="img"></div><div class="grain"></div><div class="fhud"><b id="fsecs">${ROUND_SECONDS}</b>s <span class="xb x2" id="ftier">×2</span></div><i class="fbar" id="fbar"></i><div class="fclue" id="fclue" hidden></div><div class="ftoast" id="ftoast"></div><div class="shut"><span>Loading frames…</span></div></div></div>
     <div class="clue" id="clue" hidden></div>
     <div class="timer"><i id="bar"></i><span class="mark" style="left:33.33%"></span><span class="mark" style="left:66.66%"></span></div>
-    <div class="timerrow"><span>⏱ <b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s left</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
+    <div class="timerrow"><span><b id="secs">${ROUND_SECONDS.toFixed(1)}</b>s left</span><span class="xb x2" id="tier">×2</span><span>Worth <b id="worth">${S.ghost?"for fun":fmt(MAX_PTS*TIERS[0]*streakMult(S.streak+1))}</b></span></div>
     <form class="guess" id="gform" autocomplete="off">
       <input id="guess" placeholder="Get ready…" disabled aria-label="Film title">
-      <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled><em>💡</em><span>Clue<small>½ pts</small></span></button>
-      <button class="pw" id="skip2" type="button" aria-label="Skip${USE_LIVES?", costs a life":""}" disabled><em>⏭</em><span>Skip<small>${USE_LIVES?"−1 life":"0 pts"}</small></span></button>
+      <button class="pw" id="clue2" type="button" aria-label="Clue, half points" disabled><em>✦</em><span>Clue<small>½ pts</small></span></button>
+      <button class="pw" id="skip2" type="button" aria-label="Skip${USE_LIVES?", costs a life":""}" disabled><em>»</em><span>Skip<small>${USE_LIVES?"−1 life":"0 pts"}</small></span></button>
       <button class="go" id="go" disabled>Guess</button>
       <ul class="sugg" id="sugg" hidden></ul>
     </form>
-    <div class="hint" id="hint" hidden>Stuck? Tap 💡 Clue for the year, star &amp; letters</div>
+    <div class="hint" id="hint" hidden>Stuck? Tap ✦ Clue for the year, star &amp; letters</div>
     <div class="powers"><button class="ghost" id="cluebtn" type="button" disabled></button><button class="ghost" id="skip" type="button" disabled></button></div>
     <div id="verdict"></div>
   </section>`;
@@ -737,14 +924,14 @@ function showStage(k){
 function renderPowers(active){
   const c=$("#cluebtn"),k=$("#skip");if(!c)return;
   const cUsed=S.clueOn||(!S.ghost&&S.clues<1), kUsed=!S.ghost&&S.skips<1;
-  c.innerHTML=cUsed?"<span>✓ Clue</span><small>used</small>":S.ghost?"<span>💡 Clue</span><small>free for fun</small>":`<span>💡 Clue</span><small>½ pts · ${S.clues} left</small>`;
-  k.innerHTML=kUsed?"<span>✓ Skip</span><small>used</small>":S.ghost?"<span>⏭ Skip</span><small>free for fun</small>":`<span>⏭ Skip</span><small>${USE_LIVES?"−1 life":"0 pts"} · ${S.skips} left</small>`;
+  c.innerHTML=cUsed?"<span>✓ Clue</span><small>used</small>":S.ghost?"<span>✦ Clue</span><small>free for fun</small>":`<span>✦ Clue</span><small>½ pts · ${S.clues} left</small>`;
+  k.innerHTML=kUsed?"<span>✓ Skip</span><small>used</small>":S.ghost?"<span>» Skip</span><small>free for fun</small>":`<span>» Skip</span><small>${USE_LIVES?"−1 life":"0 pts"} · ${S.skips} left</small>`;
   c.disabled=!active||S.clueOn||(!S.ghost&&S.clues<1);
   k.disabled=!active||(!S.ghost&&S.skips<1);
   if(c.disabled)nudge(false);
   const c2=$("#clue2"),k2=$("#skip2");if(c2){c2.disabled=c.disabled;k2.disabled=k.disabled;
-    c2.innerHTML=`<em>${cUsed?"✓":"💡"}</em><span>Clue<small>${cUsed?"used":S.ghost?"free":"½ pts"}</small></span>`;c2.classList.toggle("used",cUsed);
-    k2.innerHTML=`<em>${kUsed?"✓":"⏭"}</em><span>Skip<small>${kUsed?"used":S.ghost?"free":USE_LIVES?"−1 life":"0 pts"}</small></span>`;k2.classList.toggle("used",kUsed);
+    c2.innerHTML=`<em>${cUsed?"✓":"✦"}</em><span>Clue<small>${cUsed?"used":S.ghost?"free":"½ pts"}</small></span>`;c2.classList.toggle("used",cUsed);
+    k2.innerHTML=`<em>${kUsed?"✓":"»"}</em><span>Skip<small>${kUsed?"used":S.ghost?"free":USE_LIVES?"−1 life":"0 pts"}</small></span>`;k2.classList.toggle("used",kUsed);
     c2.title=S.ghost?"Clue":`Clue · ½ pts · ${S.clues} left`;k2.title=S.ghost?"Skip":`Skip · ${USE_LIVES?"−1 life":"0 pts"} · ${S.skips} left`}
 }
 // Pulse the Clue button (and show the hint) when the player looks stuck.
@@ -997,17 +1184,17 @@ $("#reset").onclick=()=>{store.del(KEY);if(S)cancelAnimationFrame(S.raf);intro()
 
 // ---------- night sky ----------
 (function(){
-  const c=document.getElementById("sky");if(!c)return;const g=c.getContext("2d");const P=3;
+  const c=document.getElementById("sky");if(!c)return;const g=c.getContext("2d");const P=2;
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let W,H,stars=[],shoot=null,next=4000;
-  const cols=["#fff4dc","#fff4dc","#fff4dc","#ffd04a","#4fe0c8","#ff7ab6"];
+  const cols=["#ffffff","#ffffff","#efe6cf","#efe6cf","#e3c77d"];
   function size(){W=c.width=Math.ceil(innerWidth/P);H=c.height=Math.ceil(innerHeight/P);
-    stars=Array.from({length:Math.round(W*H/180)},()=>({x:Math.random()*W|0,y:Math.random()*H*.9|0,p:Math.random()*6.3,s:.4+Math.random()*1.4,c:cols[Math.random()*cols.length|0],big:Math.random()<.06}))}
+    stars=Array.from({length:Math.round(W*H/900)},()=>({x:Math.random()*W|0,y:Math.random()*H*.9|0,p:Math.random()*6.3,s:.4+Math.random()*1.4,c:cols[Math.random()*cols.length|0],big:Math.random()<.06}))}
   function draw(t){
     g.clearRect(0,0,W,H);
     for(const s of stars){const a=.25+.75*Math.abs(Math.sin(s.p+t/1000*s.s));g.globalAlpha=a;g.fillStyle=s.c;g.fillRect(s.x,s.y,1,1);
       if(s.big&&a>.8){g.globalAlpha=a*.6;g.fillRect(s.x-1,s.y,1,1);g.fillRect(s.x+1,s.y,1,1);g.fillRect(s.x,s.y-1,1,1);g.fillRect(s.x,s.y+1,1,1)}}
     if(!shoot&&t>next){shoot={x:Math.random()*W*.7|0,y:Math.random()*H*.35|0,l:0}}
-    if(shoot){shoot.l+=1.6;for(let k=0;k<14;k++){g.globalAlpha=(1-k/14)*Math.max(0,1-shoot.l/90);g.fillStyle="#fff4dc";g.fillRect((shoot.x+shoot.l-k)|0,(shoot.y+(shoot.l-k)*.45)|0,1,1)}
+    if(shoot){shoot.l+=1.6;for(let k=0;k<14;k++){g.globalAlpha=(1-k/14)*Math.max(0,1-shoot.l/90);g.fillStyle="#fff1c4";g.fillRect((shoot.x+shoot.l-k)|0,(shoot.y+(shoot.l-k)*.45)|0,1,1)}
       if(shoot.l>90){shoot=null;next=t+5000+Math.random()*7000}}
     g.globalAlpha=1;if(!still)requestAnimationFrame(draw);
   }
